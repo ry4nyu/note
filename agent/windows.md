@@ -118,6 +118,7 @@ sandbox = "elevated"
 
   增量写法：`["-bash", "+powershell"]`。**不要两个都留**，模型会按心情挑一个。
 - 启动参数：`-NoProfile -NonInteractive -ExecutionPolicy Bypass`，优先 `pwsh.exe`，没有才退回 `powershell.exe`；公司强制的执行策略仍然优先。
+- **`grep` / `find` / `ls` 不用管**：它们用 Pi 自带的 `rg.exe` / `fd.exe`（`%USERPROFILE%\.pi\agent\bin`）和 Node 的 `fs`，不调系统的 `find` / `findstr`，跟 `bash` 那摊子事无关；首次调用会联网下载。详见 [`pi/配置-权限与规则.md`](./pi/配置-权限与规则.md) 第 2 节。
 - Bash 找不到时按 `shellPath` → `Program Files` 下 Git Bash → `PATH` 上的 `bash.exe` 顺序找。Cygwin / MSYS2 装歪了就显式指定（JSON 里反斜杠写两个）：
 
   ```json
