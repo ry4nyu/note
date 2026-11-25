@@ -83,6 +83,16 @@ codex doctor
 
 如果提示 `codex: command not found`，重开终端刷新 `PATH`；仍然不行就检查 `npm config get prefix` 对应的 `bin` 目录是否在 `PATH` 里。
 
+### 2.4 WSL 中无法粘贴图片（临时方案）
+
+WSL 里粘贴图片需要借助 Windows 的 `powershell.exe` 读取剪贴板。如果 Codex 报找不到该命令，做一个软链，并确认 `~/.local/bin` 在 `PATH` 里：
+
+```bash
+ln -sf /mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe ~/.local/bin/powershell.exe
+```
+
+`/mnt/c` 可用是前提，WSL 的挂载和 `PATH` 配置见 [`../wsl.md`](../wsl.md)。
+
 ---
 
 ## 3. 登录和退出
