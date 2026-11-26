@@ -93,6 +93,17 @@ ln -sf /mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe ~/.local/bi
 
 `/mnt/c` 可用是前提，WSL 的挂载和 `PATH` 配置见 [`../wsl.md`](../wsl.md)。
 
+### 2.5 关闭 TUI 的 workspace 面板（按需）
+
+WSL 终端里如果 TUI 的 workspace 面板显示混乱、想关掉它，在 `~/.codex/config.toml` 加上：
+
+```toml
+[features]
+tui_workspace = false
+```
+
+> **版本提示**：codex 0.165.0 的 `codex features list` 里已经没有 `tui_workspace`，写进去不报错但也不生效。先执行 `codex features list | grep tui` 确认当前版本的 TUI 相关 flag；关闭现存 flag 用 `codex features disable <name>`，它会直接写回配置，不必手写 key。
+
 ---
 
 ## 3. 登录和退出
