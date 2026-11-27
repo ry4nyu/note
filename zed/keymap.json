@@ -1,0 +1,93 @@
+// Zed 终端里跑 pi / codex cli / claude code 时，把 TUI 要用的键重新送回 PTY。
+// 用法：把下面这一节（或几节）追加进 C:\Users\<你>\AppData\Roaming\Zed\keymap.json 的数组里。
+// 原理：Zed 先在 keymap 里消化按键，只有没被绑定的键才会进终端。这里在 Terminal 上下文
+// 把键改绑成 ["terminal::SendKeystroke", 同一个键]，等于"再发给终端一次"。
+// 只列了三个 CLI 真正用到的键；Zed 自己的复制/粘贴/搜索键故意保留（见文件末尾注释）。
+[
+  {
+    "context": "Terminal",
+    "bindings": {
+      // ---------- 三家常用的 readline / 编辑键 ----------
+      "ctrl-a": ["terminal::SendKeystroke", "ctrl-a"], // 行首
+      "ctrl-b": ["terminal::SendKeystroke", "ctrl-b"], // 光标左移 / claude 后台任务
+      "ctrl-d": ["terminal::SendKeystroke", "ctrl-d"], // 退出 / 删除后一个字符
+      "ctrl-e": ["terminal::SendKeystroke", "ctrl-e"], // 行尾
+      "ctrl-g": ["terminal::SendKeystroke", "ctrl-g"], // $EDITOR 写长 prompt
+      "ctrl-h": ["terminal::SendKeystroke", "ctrl-h"], // 退格（codex）
+      "ctrl-j": ["terminal::SendKeystroke", "ctrl-j"], // 输入内换行
+      "ctrl-k": ["terminal::SendKeystroke", "ctrl-k"], // 删到行尾（也是 claude ctrl-x ctrl-k 的第二段）
+      "ctrl-l": ["terminal::SendKeystroke", "ctrl-l"], // 选模型 / 重绘屏幕 / 清屏
+      "ctrl-m": ["terminal::SendKeystroke", "ctrl-m"], // 换行（codex）
+      "ctrl-n": ["terminal::SendKeystroke", "ctrl-n"], // 历史下一条 / 列表下移
+      "ctrl-o": ["terminal::SendKeystroke", "ctrl-o"], // 展开工具输出 / 会话记录视图
+      "ctrl-p": ["terminal::SendKeystroke", "ctrl-p"], // 历史上一条 / 循环切模型
+      "ctrl-q": ["terminal::SendKeystroke", "ctrl-q"], // pi：追加后续任务（Windows）
+      "ctrl-r": ["terminal::SendKeystroke", "ctrl-r"], // 反向搜索历史 / 重命名会话
+      "ctrl-s": ["terminal::SendKeystroke", "ctrl-s"], // 存默认 / 暂存 prompt / codex 历史搜索
+      "ctrl-t": ["terminal::SendKeystroke", "ctrl-t"], // pi：thinking 块 / claude：任务清单 / codex：transcript
+      "ctrl-u": ["terminal::SendKeystroke", "ctrl-u"], // 删到行首
+      "ctrl-w": ["terminal::SendKeystroke", "ctrl-w"], // 删前一个词
+      "ctrl-x": ["terminal::SendKeystroke", "ctrl-x"], // 复制最后一条回复 / claude 的 ctrl-x 前缀
+      "ctrl-y": ["terminal::SendKeystroke", "ctrl-y"], // 粘贴刚删掉的文本
+      "ctrl-z": ["terminal::SendKeystroke", "ctrl-z"], // 撤销输入（Windows）
+      "ctrl-/": ["terminal::SendKeystroke", "ctrl-/"], // codex：侧边会话
+      "ctrl-]": ["terminal::SendKeystroke", "ctrl-]"], // 跳转字符 / codex 跳过问题
+      "ctrl-enter": ["terminal::SendKeystroke", "ctrl-enter"], // claude：立即发送排队消息
+      "shift-tab": ["terminal::SendKeystroke", "shift-tab"], // 切思考等级 / 计划模式 / 权限模式
+
+      // ---------- 词/行级操作（alt 系列） ----------
+      "alt-b": ["terminal::SendKeystroke", "alt-b"],
+      "alt-d": ["terminal::SendKeystroke", "alt-d"],
+      "alt-f": ["terminal::SendKeystroke", "alt-f"],
+      "alt-y": ["terminal::SendKeystroke", "alt-y"],
+      "alt-backspace": ["terminal::SendKeystroke", "alt-backspace"],
+      "alt-delete": ["terminal::SendKeystroke", "alt-delete"],
+      "alt-left": ["terminal::SendKeystroke", "alt-left"],
+      "alt-right": ["terminal::SendKeystroke", "alt-right"],
+      "alt-enter": ["terminal::SendKeystroke", "alt-enter"], // pi：追加任务 / codex：换行
+
+      // ---------- 各 CLI 自己的 alt 快捷键 ----------
+      "alt-v": ["terminal::SendKeystroke", "alt-v"], // pi / claude：粘贴图片（Windows 首选）
+      "alt-p": ["terminal::SendKeystroke", "alt-p"], // pi：反向切模型 / claude：切模型
+      "alt-q": ["terminal::SendKeystroke", "alt-q"], // pi：收回排队消息（Windows）
+      "alt-t": ["terminal::SendKeystroke", "alt-t"], // claude：开关 extended thinking
+      "alt-o": ["terminal::SendKeystroke", "alt-o"], // claude：开关 fast mode
+      "alt-m": ["terminal::SendKeystroke", "alt-m"], // claude：切权限模式（Windows 无 VT 输入时）
+      "alt-r": ["terminal::SendKeystroke", "alt-r"], // codex：原始输出
+      "alt-,": ["terminal::SendKeystroke", "alt-,"], // codex：降推理强度
+      "alt-.": ["terminal::SendKeystroke", "alt-."], // codex：升推理强度
+      "alt-up": ["terminal::SendKeystroke", "alt-up"], // codex：prompt 栈回退
+      "alt-down": ["terminal::SendKeystroke", "alt-down"], // codex：prompt 栈前进
+
+      // ---------- 带 ctrl 的方向键 / 全屏跳转 ----------
+      "ctrl-up": ["terminal::SendKeystroke", "ctrl-up"], // pi：上一段 prompt（Windows）
+      "ctrl-down": ["terminal::SendKeystroke", "ctrl-down"], // pi：下一段 prompt（Windows）
+      "ctrl-shift-up": ["terminal::SendKeystroke", "ctrl-shift-up"],
+      "ctrl-shift-down": ["terminal::SendKeystroke", "ctrl-shift-down"],
+      "ctrl-left": ["terminal::SendKeystroke", "ctrl-left"], // 按词左移
+      "ctrl-right": ["terminal::SendKeystroke", "ctrl-right"], // 按词右移
+      "ctrl-home": ["terminal::SendKeystroke", "ctrl-home"], // pi：滚到最前
+      "ctrl-end": ["terminal::SendKeystroke", "ctrl-end"], // pi：滚到最后
+      "ctrl-shift-z": ["terminal::SendKeystroke", "ctrl-shift-z"] // codex：重做
+    }
+  }
+]
+
+// 故意没有接管（接管了会破坏 Zed 自己的体验）：
+//   ctrl-v / ctrl-shift-v / shift-insert   Zed 的"粘贴"（文本粘贴仍然要靠它）
+//   ctrl-shift-c / ctrl-insert             Zed 的"复制"
+//   ctrl-shift-f                           Zed 终端内搜索（pi 在 Windows 用 ctrl+f 搜 transcript）
+//   F2 / F3 / F4 / F7 / F8 / F9            codex 的 warnings / transcript 查找 / activity / undo-redo /
+//                                          voice；其中只有 F4 和 F7 会被 Zed 抢走，需要就自己加：
+//                                          "f4": ["terminal::SendKeystroke", "f4"]
+//
+// 提示：
+//   1. 只有"Zed 里真有处理器"的绑定才会抢键（比如 ctrl-t = project_symbols::Toggle、ctrl-s = 保存、
+//      ctrl-p = 文件查找）。没人处理的绑定本来就会落到终端，所以上面有些行属于"保险"，加了不影响。
+//   2. 如果某个键还是没反应，用命令面板的 "keymap editor" 搜这个键，看是谁抢的，再照上面的写法加一行。
+//   3. Zed 的 ctrl-k 是双段前缀（ctrl-k ctrl-s 等）。这里把 ctrl-k 绑给终端后，终端里会直接发 ctrl-k，
+//      不再等第二段 —— 这正是 pi / codex 需要的。
+//   4. 在 Zed 的 Agent Panel 里开终端执行 CLI 时，那节的上下文是 "AgentPanel > Terminal"，
+//      把 "context" 改成它、再复制一份 bindings 即可。
+//   5. 你自己的 keymap 里如果有全局 alt-f = 命令面板之类，终端里的 alt-f（按词右移）也会被那边抢，
+//      上面的 Terminal 段优先级更高，已经把 alt-f 抢回来了。
