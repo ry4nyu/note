@@ -248,53 +248,38 @@ codex -c model_reasoning_effort=high "分析这个并发问题"
 
 > Windows 原生环境要在配置里额外加 `[windows] sandbox = "elevated"`，见 [`../windows.md`](../windows.md) 第 4 节。
 
-### 5.2 通过 LiteLLM 接入 GPT
+### 5.2 用 GPT 订阅（Sign in with ChatGPT）
 
-LiteLLM 先把上游 GPT 映射成一个模型名，Codex 再把这个模型名发给 LiteLLM。两边的模型名必须一致；例如 LiteLLM 中配置 `model_name: gpt-5`，Codex 就写 `model = "gpt-5"`，不要把上游的 `openai/gpt-5` 直接当成 Codex 的模型名。
-
-Codex 的用户级配置 `~/.codex/config.toml`：
-
-```toml
-model = "gpt-5"                         # 必须匹配 LiteLLM 的 model_name
-model_provider = "litellm"
-
-[model_providers.litellm]
-name = "LiteLLM"
-base_url = "http://localhost:4000/v1"
-env_key = "LITELLM_API_KEY"             # 只写环境变量名，不要写密钥
-wire_api = "responses"
-```
-
-传密钥并启动：
+有 ChatGPT 订阅时**不要往 `config.toml` 里写 provider**。订阅登录后模型和额度由账号决定，Codex 自动走官方接口：
 
 ```bash
-LITELLM_API_KEY='你的 LiteLLM Key' codex
+codex login          # 选 Sign in with ChatGPT，浏览器授权
+codex login status   # 显示 ChatGPT 账号即成功
 ```
 
-需要长期生效就写进 `~/.bashrc`（`export LITELLM_API_KEY=...`），别写进 `config.toml`。
+换模型用 `/model`（列表来自账号权益），不要手写 `base_url`、`model_providers`、`model`。
 
-当前 Codex 自定义 provider 使用 Responses API。LiteLLM 代理必须能处理 `/v1/responses`；只有 Chat Completions（`/v1/chat/completions`）的代理不能直接这样接入。`model_provider` 和 `model_providers` 放在用户级配置，不要放项目级 `.codex/config.toml`。
+配好的 `~/.codex/config.toml` 只留这些与计费无关的项即可：
+
+```toml
+model_reasoning_effort = "high"
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+web_search = "cached"
+```
+
+排查：`codex login status` 显示 `API key configured` 就说明现在走的是 API Key 而不是订阅，重新 `codex login` 一次；`/status` 里也能看到当前用的是哪种认证。用 API Key 时按量计费，且 `CODEX_API_KEY` / `OPENAI_API_KEY` 环境变量优先级高，别和订阅混着留。
 
 ### 5.3 上下文窗口怎么配
 
-上下文窗口按“LiteLLM 实际路由到的上游模型的最大上下文”配置，不要按模型名字猜，也不要为了大而直接写 `1000000`。如果一个 LiteLLM 别名可能路由到多个模型，按其中最小的窗口配置。
+订阅模式下模型是官方的那几个，Codex 自带正确的窗口大小，`model_context_window` 一般不写。只有走自定义 provider、或本地别名可能路由到多个上游模型时才显式配，并且按其中**最小**的窗口配，不要为了大而直接写 `1000000`：
 
 ```toml
-# 上游模型实际支持 128K 时
 model_context_window = 128000
-
-# 提前压缩历史，给本轮提示词和输出留余量
-model_auto_compact_token_limit = 100000
+model_auto_compact_token_limit = 100000   # 提前压缩，给本轮提示词和输出留余量
 ```
 
-可按这个起步：
-
-| 上游实际窗口 | `model_context_window` | 自动压缩阈值 |
-|---:|---:|---:|
-| 128K | `128000` | `100000`～`110000` |
-| 256K | `256000` | `200000`～`220000` |
-
-窗口较小时优先使用 `/compact`，话题已变化则使用 `/new`。配置后用 `/status` 查看上下文使用情况；如果频繁超限就降低自动压缩阈值，若模型支持更大窗口再同步调高两个值。
+窗口吃紧时先用 `/compact`，话题已换就用 `/new`。配置后用 `/status` 查看上下文使用量；频繁超限就调低自动压缩阈值。
 
 ---
 
