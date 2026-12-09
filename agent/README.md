@@ -9,6 +9,7 @@ agent/
 ├─ README.md          本文件：工具清单、选型建议、安装顺序
 ├─ wsl.md             WSL 本体配置：镜像网络、代理、interop、排错（先看这篇）
 ├─ windows.md         Windows 原生环境的差异：PowerShell 工具、路径、Hook 脚本坑
+├─ powershell.md      装 PowerShell 7，以及怎么让 agent 不把 bash 语法写进 PowerShell
 ├─ tool/              外部工具文档：每个工具一篇
 │   ├─ caveman.md           省 token：让 agent 少说废话（Skill）
 │   ├─ ponytail.md          省 token：让 agent 别过度设计（Skill）
@@ -26,7 +27,7 @@ agent/
                       配置-权限与规则.md、Extension使用指南.md、推荐的extension.md、skill使用指导.md
 ```
 
-**阅读前提**：三份文档都按 **Linux / WSL** 写，命令是 bash、路径是 `~`。还没装 WSL 先看 [`wsl.md`](./wsl.md)；必须在 Windows 原生环境跑的情况（.NET / MSBuild / COM / Windows 服务）看 [`windows.md`](./windows.md)。
+**阅读前提**：三份文档都按 **Linux / WSL** 写，命令是 bash、路径是 `~`。还没装 WSL 先看 [`wsl.md`](./wsl.md)；必须在 Windows 原生环境跑的情况（.NET / MSBuild / COM / Windows 服务）看 [`windows.md`](./windows.md)，其中的 shell 环境先按 [`powershell.md`](./powershell.md) 装好。
 装哪个工具：Claude Code 看 [`claude/README.md`](./claude/README.md)（索引，安装看 `安装与配置.md`、日常用看 `日常使用.md`）；Codex CLI 看 [`codex/README.md`](./codex/README.md)；Pi 看 [`pi/README.md`](./pi/README.md)。
 
 **说明几点：**
