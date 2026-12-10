@@ -62,4 +62,4 @@ cp -r /tmp/caveman ~/.pi/agent/skills/caveman
 
 > Skill 是提示词，不是硬约束。真要"以后都别啰嗦"，还是得在项目 `AGENTS.md` 里也写一条 —— 三家都读这个文件。
 
-**我的看法**：最适合先装的一个。零风险，效果立刻能感知。真嫌它太糙，`/ponytail` 那种"结论型简洁"通常更好用（见 [`ponytail.md`](./ponytail.md)）。
+**我的看法**：最适合先装的一个。零风险，效果立刻能感知。真嫌它太糙，往 `AGENTS.md` 里写一句"先给结论、只给一个方案"通常更好用；不推荐再叠一层 ponytail（实测收益只有宣传的三分之一到一半，见 [`ponytail.md`](./ponytail.md)）。

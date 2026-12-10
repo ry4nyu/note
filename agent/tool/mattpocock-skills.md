@@ -204,6 +204,6 @@ gemini skills install https://github.com/mattpocock/skills.git --path skills/pro
 
 **不适合**：想找一个"点一下就全自动"的框架（这套的立场正好相反）；小脚本、一次性改动（追问和拆票比干活还贵）。
 
-**适合谁**：在做长期维护的项目、并且愿意在动手前花十分钟把需求问清楚的人。跟 [`ponytail.md`](./ponytail.md) 不冲突：ponytail 管"少写"，这套管"先想清楚再写"。
+**适合谁**：在做长期维护的项目、并且愿意在动手前花十分钟把需求问清楚的人。跟"少写代码"不冲突：这套管"先想清楚再写"，少写那部分建议直接写进 `AGENTS.md`，不必再装 ponytail（原因见 [`ponytail.md`](./ponytail.md)）。
 
 **我的看法**：这套里最值钱的是 `grill-me` / `grill-with-docs` 和 `diagnosing-bugs` 三个，`GLOSSARY.md` 那个思路值得单独抄进项目 `AGENTS.md`。其余的先别全装——按周往身上加，比一次装 27 个稳。

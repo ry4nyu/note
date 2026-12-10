@@ -12,7 +12,7 @@ agent/
 ├─ powershell.md      装 PowerShell 7，以及怎么让 agent 不把 bash 语法写进 PowerShell
 ├─ tool/              外部工具文档：每个工具一篇
 │   ├─ caveman.md           省 token：让 agent 少说废话（Skill）
-│   ├─ ponytail.md          省 token：让 agent 别过度设计（Skill）
+│   ├─ ponytail.md          省 token：别过度设计（Skill，已不推荐常驻）
 │   ├─ mattpocock-skills.md 工程流程：追问需求 / 拆票 / TDD / 评审（Skill 合集）
 │   ├─ codegraph.md         代码图谱（MCP）
 │   ├─ open-code-review.md  AI 代码评审（CLI + 插件）
@@ -43,7 +43,7 @@ agent/
 | 项目 | 一句话 | 类型 | 地址 |
 |---|---|---|---|
 | [caveman](./tool/caveman.md) | Agent 说话太啰嗦，废话烧 token | Skill | <https://github.com/JuliusBrussee/caveman> |
-| [ponytail](./tool/ponytail.md) | Agent 过度设计，写一堆没用的代码 | Skill | <https://github.com/DietrichGebert/ponytail> |
+| [ponytail](./tool/ponytail.md) | Agent 过度设计，写一堆没用的代码 | Skill（**已不推荐**，只当评审参考） | <https://github.com/DietrichGebert/ponytail> |
 | [mattpocock-skills](./tool/mattpocock-skills.md) | 想动手前先问清楚，拆票 / TDD / 评审都有规矩 | Skill 合集 | <https://github.com/mattpocock/skills> |
 | [codegraph](./tool/codegraph.md) | 大仓库里 agent 找代码靠瞎 grep | MCP | <https://github.com/colbymchenry/codegraph> |
 | [open-code-review](./tool/open-code-review.md) | 代码评审靠人肉，想加一层 AI 兜底 | CLI + 插件 | <https://github.com/alibaba/open-code-review> |
@@ -81,7 +81,7 @@ agent/
 
 别一次全装 —— 装太多会互相干扰。建议按这个顺序：
 
-1. **第一周**：装一个输出类 skill，[caveman](./tool/caveman.md) 或 [ponytail](./tool/ponytail.md)。零风险，立刻能感受到区别。
+1. **第一周**：装一个输出类 skill，[caveman](./tool/caveman.md)。零风险，立刻能感受到区别。“别过度设计”那类规则建议直接写进 `AGENTS.md`（两行就够），不要装常驻 skill —— 原因见 [ponytail](./tool/ponytail.md)。
 2. **大仓库**：接 [codegraph](./tool/codegraph.md)，感受"一次调用拿到代码"和"grep 八轮"的差别。
 3. **按需**：团队有评审流程 → [open-code-review](./tool/open-code-review.md)；天天写文档表格 → [officecli](./tool/officecli.md)；要和数据库打交道 → [dbx](./tool/dbx.md)。
 4. **流程类**：[mattpocock-skills](./tool/mattpocock-skills.md) 别一次全装，先只留 `grill-me` / `diagnosing-bugs` 两个，用顺了再加。
