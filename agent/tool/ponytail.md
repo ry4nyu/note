@@ -1,11 +1,25 @@
-# ponytail：曾经推荐的"别过度设计"skill，现在不推荐了
+# ponytail　检查改动里有没有多余代码
 
-**仓库**：<https://github.com/DietrichGebert/ponytail>
-**类型**：Skill（现以插件 + hook 形式分发）
+建议先做一次定向评审。下面给出可复制的规则，后半部分记录社区反馈和常驻安装的取舍。
 
-**结论（2026-12 复核）**：不再推荐常驻安装。它确实有用，但实测效果只有宣传的三分之一到一半（代码 -15% vs 宣传 -54%）；要拿到同样的收益，在 `AGENTS.md` 里写两行规则就够了。它的价值退回到一个**按需用的评审视角**（`/ponytail-review`），不值得让一个 hook 每轮往上下文里注入规则、也不值得跟进它那套十几个平台的插件矩阵。
+**第一次试用**　把一次小改动交给助手，要求只列出能删除、能合并或能用标准库替换的部分。逐项确认行为和测试保持不变。
 
-旧版推荐理由已撤下，判断依据全部列在下面。
+[项目仓库](https://github.com/DietrichGebert/ponytail) · [其他工具](./README.md)
+
+## 先试一次评审
+
+```text
+请只检查这次改动中可以精简的代码，不修改文件。
+每项建议附上文件路径、删改理由和验证方法。
+保留输入校验、错误处理、权限检查和无障碍支持。
+```
+
+如果反复遇到同一类问题，可将下面两行加入 Codex 或 Pi 的 `AGENTS.md`，或 Claude Code 的 `CLAUDE.md`。
+
+```markdown
+- 先找项目里已有的实现，再考虑标准库和现有依赖。引入新依赖前说明理由。
+- 精简时保留需求范围、校验、错误处理、权限检查和无障碍支持。
+```
 
 ## 宣传数字 vs 社区实测
 
@@ -60,38 +74,6 @@ npx skills add DietrichGebert/ponytail -g
 pi install git:github.com/DietrichGebert/ponytail
 ```
 
-## 替代方案：两行规则 + 一次评审
-
-覆盖它大部分收益（省代码那一条），零维护、零 hook、零上下文常驻。下面几段都是直接贴给 agent 的，所以用英文写、可直接抄走。
-
-写进三家都会读的 `AGENTS.md`：
-
-```markdown
-## Coding rules
-
-- Reuse what already exists; prefer one line over three. No new dependencies, no new config options.
-- Never cut validation, error handling, permission checks or accessibility. Never defer the requested scope.
-
-## On-demand review
-
-When asked to review a diff for overengineering, use this prompt:
-
-> Review this diff only for removable code. List under three headings: delete, replace with stdlib, merge. Change no files.
-```
-
-第二行是补 ponytail 的洞（issue #1563 要的正是这句）。需要"找过度设计"时，直接让 agent 做一次定向评审：
-
-```text
-Review this diff only for removable code. List under three headings: delete, replace with stdlib, merge. Change no files.
-```
-
-想把老阶梯也搬走，再加两行（只在真动手前跑，不是清单）：
-
-```text
-Ladder before writing code: needed at all → already in repo → stdlib → native platform → installed dependency → one line.
-Take the first rung that works.
-```
-
 ## 优点 / 缺点（保留，供判断）
 
 | 优点 | 缺点 |
@@ -101,7 +83,7 @@ Take the first rung that works.
 | 那条 YAGNI 决策阶梯（要不要写 → 仓库里有没有 → 标准库 → 原生能力 → 已装依赖 → 一行）本身是好东西，英文版可以直接抄进 `AGENTS.md`（见上一节） | 必须 hook 常驻才生效，等于每轮都往上下文塞一段规则；档位是装饰 |
 | 评审视角（`/ponytail-review`）好用 | 仓库规模、插件矩阵、issue 量和它的主张自相矛盾，兼容性长期出问题 |
 
-**我的看法**：这活儿的洞察（先爬 YAGNI 阶梯、别造抽象层）值得抄，载体不值得装。当年说"最值得先装"，现在改成：抄那 6 级阶梯进 `AGENTS.md`，需要时让它评审一次 diff。它和 [`caveman.md`](./caveman.md) 的关系也一并降级 —— caveman 管嘴上少说，ponytail 现在只算"手上少写"的**参考读物**。
+
 
 ## 参考链接
 

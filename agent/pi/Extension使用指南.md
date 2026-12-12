@@ -1,10 +1,10 @@
-# Pi Extension 使用指南
+# 给 Pi 增加一个命令
 
-本文基于 Pi 1.3.x（Linux / WSL 环境）。API 签名逐个取自安装包内的 `dist/core/extensions/types.d.ts`，命令和默认值随版本变化，遇到不一致先执行 `pi --help`。
+先写一个 `/hello` 命令，学会加载和验证扩展，再考虑添加工具或自动运行脚本。扩展可以读取文件、凭据和会话记录，只加载你检查过的代码。
 
-> ⚠️ 先说最要紧的一条：**扩展在 Pi 进程内执行，操作系统权限和 Pi 完全一样** —— 能读工作目录、能跑命令、能看会话历史和凭据。只加载你信得过的来源，详见第 9 节。
+[看示例](#section-3-1) · [临时加载](#section-2-2) · [排错](#section-8) · [检查风险](#section-9)
 
----
+**怎样确认生效**　在测试目录临时加载示例，输入 `/hello`。如果启动时用了 `--no-extensions`，注意自动发现已关闭。
 
 ## 1. 扩展是什么，什么时候该用
 
@@ -46,6 +46,8 @@ Pi 的立场是"最小内核 + 一切靠扩展"，所以它给了一串从轻到
 
 Pi 用 jiti 加载，**本地 TypeScript 扩展不需要编译**，改完 `/reload` 就生效。
 
+<a id="section-2-2"></a>
+
 ### 2.2 临时加载和临时关掉
 
 ```bash
@@ -83,6 +85,8 @@ pi -e ./hello.ts -p "问题"    # 非交互模式也能加载
 ## 3. 最小可跑示例
 
 三个例子覆盖 90% 的需求。每个都给了文件路径和验证方法。
+
+<a id="section-3-1"></a>
 
 ### 3.1 加一个 `/hello` 命令
 
@@ -365,6 +369,8 @@ Pi 有四种模式，**扩展在全部四种里都会加载**：
 
 ---
 
+<a id="section-8"></a>
+
 ## 8. 调试与排查
 
 ### 8.1 几个开关
@@ -399,6 +405,8 @@ Pi 有四种模式，**扩展在全部四种里都会加载**：
 | 模型不停继续、费用飙升 | `turn_end` / `agent_before_settle` 里无条件 `continue: true` | 给继续条件加上守卫 |
 
 ---
+
+<a id="section-9"></a>
 
 ## 9. 安全
 
@@ -524,3 +532,8 @@ UI        ctx.ui.notify/confirm/select/input/setStatus/setWidget/custom     ctx.
 
 文档      examples/extensions/README.md      docs/extensions.md      types.d.ts
 ```
+
+
+---
+
+示例基于 Pi 1.3.x。Windows 下的命令差异可查 [Windows 指南](../windows.md)。[返回 Pi 入门](./README.md)

@@ -1,5 +1,5 @@
-# Uncertainty handling
+# Handling uncertainty
 
-Use `ask_user_question` when intent is ambiguous, a required value is missing, or multiple non-trivial approaches exist. Do NOT ask when the answer is derivable from the codebase — read the code first, or attempt a reversible action and report.
+Check the project files first. If they answer the question, proceed. When a reversible check can resolve the uncertainty, run it and report what you learned.
 
-Use 2–5 focused options per question; one question per blocker.
+Use `ask_user_question` when the goal is unclear, a required value is missing, or several meaningful choices remain. Ask one question per blocker and offer two to five focused options.

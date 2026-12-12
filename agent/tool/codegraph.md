@@ -1,31 +1,10 @@
-# codegraph：给 Agent 一张代码图谱
+# codegraph　查一个函数被谁调用
 
-**仓库**：<https://github.com/colbymchenry/codegraph>
-**类型**：MCP Server
+它会给项目建立索引，通过 MCP 把查询能力交给助手。小项目先试编辑器的「查找引用」即可。安装前检查脚本会改哪些助手配置。
 
-大仓库里最常见的一幕：你问一个跨文件的问题，agent 开始 `grep` → `read` → 再 `grep`，八轮之后上下文塞满了，答案还没出来。
+**第一次试用**　选一个你熟悉的函数，让助手列出直接调用它的文件和行号。打开其中两处，确认找到的是调用点，排除同名函数和注释。
 
-codegraph 把代码库**预建成知识图谱**再通过 MCP 暴露给 agent，让它一次调用就拿到该看的代码。它提供"符号 + 调用边 + 依赖"的完整图谱，内核用 Rust 写的，**100% 本地**。
-
-## 没有它之前
-
-| 做法 | 代价 |
-|---|---|
-| 让 agent `grep` / `ripgrep` 关键词 | 关键词一歪就零结果；重名符号要人工筛；一次审查要七八轮工具调用 |
-| 直接 `read` 整个文件 | 一个文件几百行，真正的调用点只有三行，上下文全被无关代码吃掉 |
-| 你自己在 prompt 里写"先看 `a.py`，再看 `b.py`" | 你成了那个图谱；换个问题就得重来 |
-| `ctags` / IDE 跳转 | 人肉能用，agent 用不了 |
-
-差别在**轮次**：grep 路线是"猜 → 错 → 再猜"，图谱路线是"一次拿到调用链"。
-
-## 优点 / 缺点
-
-| 优点 | 缺点 |
-|---|---|
-| 一次调用返回 verbatim 源码 + 调用路径 + 影响面 | **索引要维护**：改完代码 `codegraph status` 会挂 Pending sync，不同步就给你旧代码 |
-| 全本地、Rust 内核，不上传代码 | 跨语言/动态语言（鸭子类型、反射、DI）解析不完整，结果当线索别当真相 |
-| 支持 Claude Code / Codex / Cursor / opencode / Gemini 等自动配置 | **Pi 不在自动检测列表里**，得手动加一条 MCP |
-| 工具集很小（`explore` / `node`），不像别的 MCP 一次灌几十个工具 | 小仓库纯属负担：建库、同步、占一条 MCP 配置，收益接近零 |
+[项目仓库](https://github.com/colbymchenry/codegraph) · [其他工具](./README.md)
 
 ## 安装
 
@@ -47,7 +26,7 @@ codegraph upgrade                 # 升级（会自动识别安装方式）
 
 > 注意：`install` **只配置 agent，不索引代码**，每个项目要自己跑一次 `codegraph init`。
 
-## 三个 agent 怎么接
+## 选择你使用的助手
 
 `codegraph install --yes` 会自己往 Claude Code（`~/.claude.json` / 项目 `.mcp.json`）和 Codex（`~/.codex/config.toml`）写配置，写完用各自命令确认；Pi 手动补一条。
 
@@ -77,7 +56,7 @@ codegraph upgrade                 # 升级（会自动识别安装方式）
 
 Pi 默认 `exposure: "codemode"`：工具定义不全量进上下文，agent 通过 `searchTools()` 找到再调。别急着改 `direct`，那点工具描述省下来的上下文，正好是 codegraph 要帮你省的那部分。
 
-## 用起来
+## 试用示例
 
 配好后正常提问就行，不用点名工具：
 
@@ -93,7 +72,7 @@ codegraph init            # 建索引
 codegraph status          # 改完代码后看同步状态
 ```
 
-## 踩坑清单
+## 常见问题
 
 - **答案里出现已删除的代码**：索引过期。`codegraph status` 看 Pending sync，同步后再问。
 - **agent 说没有这个工具**：MCP 没连上。`pi mcp list` / `claude mcp list` / `codex mcp list` 挨个确认；Pi 改完 `mcp.json` 要 `/reload`。
@@ -102,3 +81,12 @@ codegraph status          # 改完代码后看同步状态
 - **新项目一开始就装**：反过来 —— 先跑两周，确认 agent 真的在为大仓库发愁再装。
 
 **适合谁**：几十万行以上、跨模块调用链复杂、agent 每天要翻七八个文件的仓库。几千行的项目，`grep` 比索引快。
+
+## 适用范围和限制
+
+| 优点 | 缺点 |
+|---|---|
+| 一次调用返回 verbatim 源码 + 调用路径 + 影响面 | **索引要维护**：改完代码 `codegraph status` 会挂 Pending sync，不同步就给你旧代码 |
+| 全本地、Rust 内核，不上传代码 | 跨语言/动态语言（鸭子类型、反射、DI）解析不完整，结果当线索别当真相 |
+| 支持 Claude Code / Codex / Cursor / opencode / Gemini 等自动配置 | **Pi 不在自动检测列表里**，得手动加一条 MCP |
+| 工具集很小（`explore` / `node`），不像别的 MCP 一次灌几十个工具 | 小仓库纯属负担：建库、同步、占一条 MCP 配置，收益接近零 |

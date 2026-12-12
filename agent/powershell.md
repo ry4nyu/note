@@ -1,12 +1,15 @@
-# PowerShell 7：装好它，别让 agent 乱写命令
+# 在 Windows 上检查 PowerShell 版本
 
-**一句话**：Windows 原生跑 agent，先把 PowerShell 7（`pwsh`）装上，再在 `AGENTS.md` 里写死"不许用 bash 和 cmd 语法"。Windows 自带的 5.1 语法老、默认编码坑多，是 agent 命令翻车的头号原因。
+助手写的命令在 `&&` 处报错时，先在出错的终端里执行下面两行。
 
-本篇接 [`windows.md`](./windows.md)：那篇讲三个 agent 在 Windows 上怎么配，这篇只讲 shell 本身。
+```powershell
+$PSVersionTable.PSVersion
+Get-Command pwsh -ErrorAction SilentlyContinue
+```
 
-## 1. 为什么必须是 7，不是系统自带的 5.1
+第一行的 Major 是 7，就直接看第 3 节，确认助手也在用这个终端。若是 5，第二行能找到 `pwsh` 就运行它切换版本。找不到再按第 2 节安装。
 
-Windows 自带的是 Windows PowerShell 5.1（`C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe`），20 年没大动过。agent 生成的命令经常是"现代 PowerShell"，跑到 5.1 上就报解析错误：
+## 1. 两个版本有哪些常见差异
 
 | 写法 | 5.1 | 7 |
 |---|---|---|
@@ -21,15 +24,17 @@ Windows 自带的是 Windows PowerShell 5.1（`C:\Windows\System32\WindowsPowerS
 | 重定向 `>` 默认编码 | UTF-16LE（其他工具读成乱码） | UTF-8 无 BOM |
 | `2>&1` 接原生命令 | stderr 变成 ErrorRecord，配 `$ErrorActionPreference='Stop'` 直接中断 | 正常 |
 
-就冲编码和 `&&` 这两条，也值得装 7。装完两个版本**共存**：`pwsh` 是 7，`powershell` 还是 5.1，互不影响。
+装完两个版本**共存**：`pwsh` 是 7，`powershell` 还是 5.1，互不影响。
 
-## 2. 安装
+## 2. 安装 PowerShell 7
+
+以下命令会在 Windows 上新增 PowerShell 7，保留系统自带的 5.1。
 
 ```powershell
 winget install --id Microsoft.PowerShell --source winget -e
 ```
 
-没有 winget 就用 MSI：到 <https://github.com/PowerShell/PowerShell/releases> 下 `PowerShell-7.x.x-win-x64.msi`（7.4 是 LTS，稳定优先选它；个人机追最新正式版）。
+没有 winget 就用 MSI：到 <https://github.com/PowerShell/PowerShell/releases> 下 `PowerShell-7.x.x-win-x64.msi`。
 
 验证：
 
@@ -42,7 +47,7 @@ Get-Command pwsh                                       # 期望 C:\Program Files
 
 ## 3. 让 agent 用 `pwsh`，而不是 bash
 
-| Agent | 怎么切 | 
+| Agent | 怎么切 |
 |---|---|
 | Pi | `~/.pi/agent/settings.json` 里 `defaultTools` 去掉 `bash`、加 `powershell`：`["-bash", "+powershell"]`。细节见 [`windows.md`](./windows.md) 第 5 节 |
 | Claude Code | settings 的 `env` 里 `"CLAUDE_CODE_USE_POWERSHELL_TOOL": "1"`。细节见 [`windows.md`](./windows.md) 第 3 节 |
@@ -62,7 +67,7 @@ $env:PATH                     → 返回空说明它把 PowerShell 变量写成�
 
 PowerShell 不是 bash 的方言，是另一套语言：管道传**对象**不是文本，变量是 `$env:NAME` 不是 `$NAME`，转义是反引号不是反斜杠。agent 训练数据里 bash 占压倒多数，所以下面这些错误会反复出现。
 
-### 4.1 命令名：Unix 命令根本不存在
+### 4.1 命令名：确认命令在当前终端指向哪个程序
 
 | ❌ agent 常写 | ✅ 正确 |
 |---|---|
@@ -135,7 +140,7 @@ $LASTEXITCODE                   # 原生命令的退出码；$? 只是布尔值�
 
 Windows 原生场景下，一律 `pwsh` + 上面的对照表，比"混用两个 shell"省事。
 
-### 4.6 关掉 ANSI，让 agent 少读垃圾
+### 4.6 关掉 ANSI，减少输出中的颜色控制符
 
 pwsh 7 的格式化器即使 stdout 被 agent 用管道接走，也照样写 ANSI 颜色序列。实测 `Get-ChildItem` 列一个目录：**16 个转义序列、607 字节**，模型看到的是 `[32;1mName[0m[32;1m Length[0m` 这种碎片——白烧 token，还容易把列名读错。错误记录（`Line |` 那种插入符图）也带同样的彩色前缀。
 
@@ -158,7 +163,7 @@ pwsh 7 的格式化器即使 stdout 被 agent 用管道接走，也照样写 ANS
 - `$PSStyle.OutputRendering = 'PlainText'` 效果一样，但那是会话内设置，agent 每条命令都得写一遍；`NO_COLOR` 一次到位。
 - **它管不到列截断**。重定向时格式化宽度固定 120 列，超长值仍被 `…` 砍掉（`C:\Windows\System32\07409496-a423-4a3…` 就是这么来的）。要完整值，让 agent 加 `| Out-String -Width 200`，或改用 `-ExpandProperty`、`ConvertTo-Json -Compress`。这条值得写进 `AGENTS.md`，`NO_COLOR` 不用写——环境变量已经替你做了。
 
-## 5. 抄这段到 `AGENTS.md`
+## 5. 把终端约定写进 `AGENTS.md`
 
 把下面这段加到仓库的规则文件。已有一级标题时，将 `# Shell environment` 改为二级标题。
 

@@ -1,39 +1,36 @@
-# Pi Skill 使用指导
+# 把检查步骤保存为 Pi Skill
 
-本文面向本仓库团队成员，说明如何在 Pi 里选择、使用和维护 Skill。Pi 相关机制基于 Pi 0.87.x，命令和默认行为随版本变化，遇到不一致先执行 `pi --help`。
+假设你经常检查文档中的相对链接。可以把检查范围、报告格式和一个示例放进 `SKILL.md`，下次直接按名称调用。
 
-前置阅读：还没装 Pi 看 [`README.md`](./README.md)；Skill 在 Pi 整体扩展体系里的位置见该文第 7 节。
+[安装和调用](#section-3) · [编写说明文件](#section-4) · [排错](#section-7)
 
-## 1. Skill 是什么
+**怎样确认生效**　假设技能名叫 `docs-check`，在启用了技能的会话里输入 `/skill:docs-check`，给它一份测试文档，核对它能否指出失效链接。
 
-Skill 是一组可复用的 Agent 工作规则，通常用于固定某类任务的触发条件、执行顺序、安全边界和验证方式。Pi 实现 [Agent Skills 规范](https://agentskills.io/specification)，一个 Skill 就是一个包含 `SKILL.md` 的目录，可以顺带打包脚本、参考资料和模板：
+## 1. 写一个最小示例
 
-```text
-pdf-tools/
-├─ SKILL.md          # 必需：frontmatter + 正文指令
-├─ scripts/          # 可选：可执行脚本
-├─ references/       # 可选：按需读取的参考资料
-└─ assets/           # 可选：模板等资源
+在测试项目里新建 `.agents/skills/docs-check/SKILL.md`。下面两条分隔线之间是名称和用途，后面是执行步骤。
+
+```markdown
+---
+name: docs-check
+description: 检查 Markdown 文档中指向本地文件的相对链接。
+---
+
+逐条检查指定文档中的相对链接。以文档所在目录为起点，确认目标文件存在。
+跳过外部网址和页内锚点。只报告失效链接、所在文件和行号，不修改文件。
 ```
 
-关键点是**按需加载**：Pi 启动时只把每个 Skill 的 `name`、`description` 和路径放进系统提示，**不会把 `SKILL.md` 全文塞进上下文**。只有任务命中时，模型才去读 `SKILL.md` 并照做。所以 Skill 适合重复出现、需要稳定流程的工作；一次性的小任务不需要为了"走流程"增加额外步骤。
+## 2. 试一次调用
 
-## 2. 什么时候使用 Skill
-
-- 用户明确写出 Skill 名称、`$skill-name` 或 `/skill:name` 时，必须使用该 Skill。
-- 当前任务明显符合某个 Skill 的描述时，使用它。
-- 多个 Skill 同时适用时，只选择覆盖任务所需的最小集合，并说明使用顺序。
-- 使用前完整阅读对应的 `SKILL.md`；其中引用了其他规则或脚本时，只继续读取任务需要的直接引用。
-- Skill 不适用时，不要为了"走流程"强行调用；说明原因并采用最简单的可行方案。
-
-示例：
+在测试文档里写入 `[示例](./missing-example.md)`，确认这个目标文件不存在。重新启动助手，确认信任项目内容后，在对话里输入下面这行。将 `README.md` 换成你的测试文档名。
 
 ```text
-/skill:github-cli 查看当前仓库未关闭的 issue，并按优先级汇总
-/skill:kit-manage 把这段重复的路径解析逻辑抽成 kit
+/skill:docs-check 检查 README.md
 ```
 
-> 模型可能漏加载相关 Skill。需要强制触发时，用 `/skill:name` 显式调用，后面跟的参数会作为用户请求追加到指令之后。
+如果报告指出了测试链接，就可以移除测试内容。准备共享技能前，先运行 `git check-ignore -v .agents/skills/docs-check/SKILL.md` 检查忽略规则。本仓库忽略 `.agents/`，本地示例不会随文档分发。
+
+<a id="section-3"></a>
 
 ## 3. 如何安装和调用
 
@@ -46,16 +43,16 @@ Pi 会扫描下列位置，包含 `SKILL.md` 的目录会被**递归发现**：
 | `~/.pi/agent/skills/` | 用户级 | 对所有项目生效，和 Pi 的设置目录同级 |
 | 项目 `.pi/skills/` | 项目级 | 受**项目信任**保护（见下） |
 | `~/.agents/skills/` | 用户级 | Agent Skills 规范位置 |
-| `.agents/skills/` | 项目级 | 本仓库用的就是这个；从工作目录向上、到仓库根为止逐级查找 |
+| `.agents/skills/` | 项目级 | 从工作目录向上、到仓库根为止逐级查找 |
 | Pi 包（`packages`） | 按包 | 用包分发一个或多个 Skill |
 
-本仓库的项目级 Skill 放在：
+项目级 Skill 可以放在：
 
 ```text
 .agents/skills/<skill-name>/SKILL.md
 ```
 
-当前仓库已装：`agent-perf`、`github-cli`、`kit-manage`。`settings.json` 的 `skills` 数组还可以额外指定 Skill 文件或目录。
+`settings.json` 的 `skills` 数组还可以额外指定 Skill 文件或目录。
 
 ### 项目信任是前提
 
@@ -97,6 +94,8 @@ npx skills add <owner>/<repository> -g
 
 要在团队或跨项目分发一组 Skill，用 [Pi 包](https://github.com/earendil-works/pi-coding-agent)（`pi install <source>`）通过 npm 或 git 发布，并保持环境初始化、运行时依赖声明在包内。
 
+<a id="section-4"></a>
+
 ## 4. 目录与 frontmatter
 
 `SKILL.md` 以 frontmatter 开头，正文直接写指令：
@@ -135,25 +134,7 @@ Agent Skills 规范定义的字段：
 
 ## 5. Skill 和 Kit 怎么分工
 
-先检查仓库中是否已有对应 Skill 或 Kit，优先复用。
-
-Skill 负责：
-
-- 理解用户意图和任务边界；
-- 编排步骤、权限和安全要求；
-- 决定何时调用工具；
-- 解释和验证工具结果。
-
-Kit 负责可重复且需要稳定实现的操作，例如：
-
-- 解析和校验输入；
-- 路径处理、过滤和分页；
-- API 参数构造；
-- 稳定的 JSON 或其他结构化输出。
-
-如果一个流程需要上述能力，不要把大量命令解析和业务逻辑塞进 Skill。先阅读 [`.agents/spec/agent/skill.md`](../../.agents/spec/agent/skill.md) 和 [`.agents/spec/agent/kit.md`](../../.agents/spec/agent/kit.md)，再按 `/skill:kit-manage` 的流程创建或更新 Kit，并同步对应 Skill。
-
-不要为一次性命令、薄别名或几行简单操作创建 Kit。
+有些团队把可重复执行的脚本或命令行工具称作 Kit。比如检查链接时，脚本负责解析路径、检查文件，Skill 负责说明检查哪些文档、如何报告问题。简单任务只写说明就够用。
 
 ## 6. 团队使用规范
 
@@ -170,6 +151,8 @@ Kit 负责可重复且需要稳定实现的操作，例如：
 ```text
 /skill:github-cli 只处理登录模块。先说明根因，再做最小修改，最后运行相关测试；不要做无关重构。
 ```
+
+<a id="section-7"></a>
 
 ## 7. 常见问题排查
 
@@ -202,3 +185,8 @@ Kit 负责可重复且需要稳定实现的操作，例如：
 - 是否有一个最小可运行的验证方式？
 - 是否同步更新了相关 Skill、Kit 或说明？
 - 是否只改动了完成任务所需的文件？
+
+
+---
+
+原示例基于 Pi 0.87.x，请以本机 `pi --help` 为准。Windows 下的命令差异可查 [Windows 指南](../windows.md)。[返回 Pi 入门](./README.md)

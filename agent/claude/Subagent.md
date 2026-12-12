@@ -1,8 +1,10 @@
-# Subagent
+# 让 Claude 单独调查一个问题
 
-把一件边界清楚的事委派给**在自己的独立上下文窗口里**运行的子代理，只把结论收回主对话。
+假设你想找出登录请求经过哪些函数。把入口文件和要追踪的请求交给一个子代理，让它在独立对话里阅读代码，最后只带回调用顺序和证据。
 
-> 基于 Claude Code 2.1.x、Linux / WSL。字段表和内置 agent 清单来自本机 2.1.268 的 `claude --help` 和 `claude.exe` 里的 schema；表中英文描述是程序原文。什么时候该用 Subagent 见 [`README.md`](./README.md#扩展能力怎么选)。
+[试写子代理](#section-4-1) · [查调用链](#section-5-2) · [发起任务](#section-6) · [核对结果](#section-7)
+
+**怎样确认生效**　任选两个相邻函数，打开源码检查调用方向。把无法确认的动态调用单列出来。
 
 ## 1. Subagent 是什么
 
@@ -72,6 +74,8 @@ Subagent 由主对话委派出去，在**独立的上下文窗口**里干一件�
 - `CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS` 可以把内置 agent 整体关掉。
 
 ## 4. 写一个 Subagent
+
+<a id="section-4-1"></a>
 
 ### 4.1 最小示例
 
@@ -179,6 +183,8 @@ maxTurns: 30
 
 关键点：`tools` 里给了 `Bash`（要跑 `git diff`）但**没有** `Edit` / `Write`，从工具层面保证它改不了东西——比在提示词里写「请不要修改」可靠。
 
+<a id="section-5-2"></a>
+
 ### 5.2 跨文件调查：`call-chain-explorer`
 
 ```markdown
@@ -202,6 +208,8 @@ background: false
 
 关键点：`background: false` 让主对话等结果（调查型任务通常下一步就要用）；正文里「区分实际调用和动态分发」和「不要用推测补齐链路」针对子代理最容易犯的两个错——**把约定当事实、把没找到的地方用想象补上**。
 
+<a id="section-6"></a>
+
 ## 6. 怎么调用
 
 | 途径 | 说明 |
@@ -222,6 +230,8 @@ background: false
 - **`--forward-subagent-text`**：配合 `claude -p --output-format stream-json` 时，把子代理的文本和思考块也转发出来，便于在 CI / 日志里观察。
 
 > **别和 `claude agents` 搞混**：`claude agents` 管理的是**后台会话**（`claude --bg` 起的那些，用 `claude attach <id>` 接回来），和这里的子代理是两回事。
+
+<a id="section-7"></a>
 
 ## 7. 安全、排错与结果检查
 
@@ -318,3 +328,8 @@ background: false
 ```
 
 官方文档：[Create custom subagents](https://code.claude.com/docs/en/sub-agents)
+
+
+---
+
+示例基于 Claude Code 2.1.x。Windows 下的命令差异可查 [Windows 指南](../windows.md)。[返回 Claude Code 入门](./README.md)

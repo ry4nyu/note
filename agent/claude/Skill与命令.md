@@ -1,8 +1,10 @@
-# Skill 与命令
+# 把重复的工作写成 Claude Skill
 
-把一个任务的**流程、检查单和附带文件**打包成可复用能力。自定义斜杠命令是它的轻量形态，也在本篇。
+如果每周都要解释一次周报格式，可以把格式和检查步骤保存在 `SKILL.md`。先用手动调用试一次，再决定是否让 Claude 自动选择。
 
-> 基于 Claude Code 2.1.x、Linux / WSL。参数占位、`!` 注入、命令文件与 Skill 的同名优先级在本机 2.1.268 上用一次性测试项目实测过；其余按官方文档口径理解。版本变化后先看 `/help` 和 `claude --help`。「什么时候该用 Skill」见 [`README.md`](./README.md#扩展能力怎么选)。
+[看完整示例](#section-4-7) · [选择保存位置](#section-3) · [调用](#section-5) · [排错](#section-6)
+
+**怎样确认生效**　给它两条虚构的进展，核对周报是否遵循格式、是否凭空增加内容。
 
 ## 1. Skill 是什么
 
@@ -38,6 +40,8 @@ Skill 不提供新工具，它提供的是「这类活该怎么干」的流程�
 不适合：一次性的小任务不值得为了「走流程」额外加步骤；需要独立上下文或并行的活用 [Subagent](./Subagent.md)；要给模型加工具用 [MCP](./MCP.md)。
 
 > 本仓库另有一套 `.agents/skills/`（`agent-perf`、`github-cli`、`kit-manage`），那是 Codex 和 Pi 的加载位置，**Claude Code 不读**。要在 Claude Code 里用，得放到第 3 节列的位置。
+
+<a id="section-3"></a>
 
 ## 3. 从哪些位置加载
 
@@ -177,6 +181,8 @@ git rev-parse --abbrev-ref HEAD
 - 模型看到内联 shell 输出时**可能当成「试图注入指令的文本」而拒绝执行**，这是它在防注入，属正常表现。
 - **`@路径` 引文件不要依赖**：2.1.268 上复现不出来（相对路径、绝对路径、行首都试过，都是原样文本）。要引文件就用 `!` 注入（如 `` !`cat 路径` ``），或让模型自己读。
 
+<a id="section-4-7"></a>
+
 ### 4.7 一个完整示例
 
 放进 `~/.claude/skills/weekly-report/SKILL.md` 就能用（目录名和 `name` 一致）：
@@ -214,6 +220,8 @@ weekly-report/
 
 正文里对应写两句：**要套模板时读 `references/templates.md`**；**先跑 `${CLAUDE_SKILL_DIR}/scripts/collect_commits.sh` 拿结构化结果**，再做归类和取舍——脚本负责确定性，Skill 负责判断。
 
+<a id="section-5"></a>
+
 ## 5. 怎么调用
 
 | 途径 | 说明 |
@@ -226,6 +234,8 @@ weekly-report/
 - `/skills` 列出当前可用的 Skill（被 `skillOverrides` 关掉的也在里面，带状态标记）；用量和上下文成本在插件管理器的 **Stats** 标签页。
 - 刚在磁盘上加了或改了 Skill，用 `/reload-skills` 拾取，不用重启会话；插件来源的改动用 `/reload-plugins`。
 - 想让某个 Skill **只能你手动调**，写 `disable-model-invocation: true`；只想让模型调，写 `user-invocable: false`。
+
+<a id="section-6"></a>
 
 ## 6. 验证与排查
 
@@ -370,3 +380,8 @@ claude plugin eval                      # 跑行为验证
 共享        个人 → ~/.claude/skills/    项目 → <仓库>/.claude/skills/    跨项目 → 插件
             注意：.agents/skills/ 是 Codex / Pi 的位置，Claude Code 不读
 ```
+
+
+---
+
+示例基于 Claude Code 2.1.x。Windows 下的命令差异可查 [Windows 指南](../windows.md)。[返回 Claude Code 入门](./README.md)

@@ -1,40 +1,10 @@
-# herdr：管一堆 Agent 的终端运行时
+# herdr　管理多个终端会话
 
-**仓库**：<https://github.com/herdrdev/herdr>
-**文档**：<https://herdr.dev/docs/>
-**类型**：终端运行时（Rust 单二进制，Apache-2.0）
+关闭客户端、停止后台服务和重启电脑对任务的影响不同。准备断开长任务前，先读第六节的恢复条件。
 
-herdr 不是又一个终端模拟器，而是**coding agent 的运行时**：把散在不同目录里跑的 agent 装进一个后台 server，前端只负责显示和输入。
+**第一次试用**　先按前三节创建两个终端，分别打开两个项目。切换回来时核对目录。等你需要看哪个助手在等确认，再安装第四节的集成。
 
-- **断连不停活**：关掉客户端或 SSH 掉线，pane 里的进程还在后台 server 里；重连 `herdr` 就回来了
-- **多机一个窗口**：本地 + 保存的 SSH 机器放一起，统一的 agent 列表，各自独立重连
-- **一眼看出谁卡住了**：每个 pane 标 working / blocked / done / idle，侧边栏按 workspace 汇总
-- **agent 原生**：agent 自己能通过 CLI 和 socket API 开 pane、互相发消息、等另一个 agent 真正阻塞
-- **不替换你的工具**：Claude Code、Codex、Pi、Cursor、OpenCode 照常用，herdr 只管它们的终端
-- **键鼠都是一等公民**：tmux 风格前缀键 + 点选、拖拽分屏、右键菜单
-
-> 本篇按 **Linux / WSL** 写，也是唯一建议的用法。Windows 原生版官方标了 "generally available"，但它把 PTY 换成了 ConPTY，官方自己列了一串 partial / unsupported，实际坑不少 —— 见第九节。
-
-## 没有它之前
-
-| 做法 | 代价 |
-|---|---|
-| 开几个终端窗口 / Windows Terminal 标签 | 跑两个 agent 就找不着谁在等审批；机器重启全部没了 |
-| tmux 手动分屏 | 断线能撑住，但 agent 只是个普通进程 —— 谁是 working、谁是 blocked 全靠你自己看屏幕 |
-| 写脚本轮询日志 / 输出文件 | 每个 agent 一套解析，UI 一变就全错 |
-| 串行跑任务 | 反正并行也管不过来，干脆一个一个等 |
-
-差的不只是布局，是**状态**：以前"哪个 agent 卡在提问上"需要你逐个 pane 看，现在是一列过滤条件。
-
-## 优点 / 缺点
-
-| 优点 | 缺点 |
-|---|---|
-| 后台 server 加持：关客户端、SSH 断线都不杀进程 | 多一层需要理解的概念（workspace / tab / pane / agent / session），上手要半小时 |
-| 状态可用脚本查询（`agent wait --until blocked`），能真的做“人工审批停在正确的点” | 进程和对话恢复要装集成，不装就只能看屏幕内容；server 重启后 pane 进程全没 |
-| 三家 agent 都有官方集成，Pi 也包含在内 | Windows 原生版一堆 partial / unsupported；只用 WSL 侧才舒坦 |
-| CLI 对 agent 自己也开放，能自己开 pane 做并行 | 五个 agent 并行就是五份 token 消耗 —— 它只管终端，不管钱包 |
-| 不替换现有工具，agent 照常跑 | 单 agent、一个窗口够用时，这层运行时纯属负担 |
+[项目仓库](https://github.com/herdrdev/herdr) · [其他工具](./README.md)
 
 ## 一、先分清四层概念
 
@@ -358,3 +328,13 @@ Windows 原生下的其它环境差异（shell、路径、hook 脚本）见 [`..
 **适合谁**：已经在同时跑两三个 agent、或者要跑长任务 + SSH 远程的人。单个 agent、一个窗口够用的时候，这层运行时纯属负担。
 
 > 本文命令和结论基于 2026-10 的官方文档（<https://herdr.dev/docs/>，`llms-full.txt`）整理，未在本机逐一复现。
+
+## 适用范围和限制
+
+| 优点 | 缺点 |
+|---|---|
+| 后台 server 加持：关客户端、SSH 断线都不杀进程 | 多一层需要理解的概念（workspace / tab / pane / agent / session），上手要半小时 |
+| 状态可用脚本查询（`agent wait --until blocked`），能真的做“人工审批停在正确的点” | 进程和对话恢复要装集成，不装就只能看屏幕内容；server 重启后 pane 进程全没 |
+| 三家 agent 都有官方集成，Pi 也包含在内 | Windows 原生版一堆 partial / unsupported；只用 WSL 侧才舒坦 |
+| CLI 对 agent 自己也开放，能自己开 pane 做并行 | 五个 agent 并行就是五份 token 消耗 —— 它只管终端，不管钱包 |
+| 不替换现有工具，agent 照常跑 | 单 agent、一个窗口够用时，这层运行时纯属负担 |

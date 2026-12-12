@@ -1,6 +1,10 @@
-# Codex Hook 使用指南
+# 让 Codex 在会话开始时自动加入提示
 
-本文介绍 Codex Hooks 的基本配置和常用场景，环境为 **Linux / WSL**（Windows 原生环境要用 `commandWindows` 同时指定一条 PowerShell 命令，见 [`../windows.md`](../windows.md) 第 4 节）。Hooks 的具体行为可能随 Codex 版本变化，遇到不一致时先查看官方文档和执行 `/hooks`。
+如果每次启动都要读取一条动态信息，可以配置 Hook。先尝试输出固定提示，确认触发时机后再换成项目脚本。Hook 可以直接执行命令，请先检查脚本内容。
+
+[选配置文件](#section-2) · [添加提示](#section-3) · [排错](#section-9)
+
+**怎样确认生效**　在新会话中用 `/hooks` 检查配置，确认提示只出现一次。若重复出现，检查项目和用户配置是否都注册了它。
 
 ## 1. Hook 是什么
 
@@ -16,6 +20,8 @@ Hook 是 Codex 生命周期中的回调。它可以在会话、用户输入、�
 
 Hook 是辅助控制，不是完整的安全边界。真正的权限控制仍应使用沙箱、审批策略和操作系统权限。
 
+<a id="section-2"></a>
+
 ## 2. 配置文件位置
 
 Codex 会从各个配置层加载 Hook：
@@ -30,6 +36,8 @@ Codex 会从各个配置层加载 Hook：
 本指南优先使用项目级 `.codex/hooks.json`，便于和项目一起版本控制。项目 Hook 只有在项目的 `.codex/` 配置层受信任时才会加载。
 
 同一事件匹配到的多个 Hook 都会运行；多个命令 Hook 会并发启动，不能依赖其中一个 Hook 阻止其他 Hook 启动。一个配置层不要同时使用 `hooks.json` 和 `config.toml` 内嵌的 `[hooks]`，否则 Codex 会合并并给出警告。
+
+<a id="section-3"></a>
 
 ## 3. 最小示例：会话开始时注入提示
 
@@ -204,6 +212,8 @@ if re.search(r"\brm\s+-rf\b|\bformat\b", command, re.IGNORECASE):
 - `mcp_tool` Hook 使用结构化输入，支持 `${tool_input.file_path}` 这类事件字段占位符。
 - `prompt` 和 `agent` 类型目前会被解析但跳过；优先使用 `command` 或 `mcp_tool`。
 
+<a id="section-9"></a>
+
 ## 9. 常见问题
 
 ### Hook 没有运行
@@ -247,3 +257,8 @@ hooks = false
 - 让 Hook 失败时给出明确原因，不要静默吞掉错误。
 
 官方文档：[Codex Hooks](https://developers.openai.com/codex/hooks/)
+
+
+---
+
+Windows 下的命令差异可查 [Windows 指南](../windows.md)。[返回 Codex 入门](./README.md)
