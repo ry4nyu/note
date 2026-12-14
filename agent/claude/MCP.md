@@ -263,7 +263,7 @@ MCP 工具在模型眼里是 `mcp__<server>__<tool>`。Server 叫 `codegraph`、
 
 | Server | 用途 | 装法 | 适合谁 |
 |---|---|---|---|
-| codegraph | 把代码库预建成知识图谱，一次调用拿到相关代码 | `claude mcp add codegraph -- codegraph serve --mcp` | 大仓库里靠 grep 找代码，详见 [`../tool/codegraph.md`](../tool/codegraph.md) |
+| codegraph | 把代码库预建成知识图谱，一次调用拿到相关代码 | `claude mcp add codegraph -- codegraph serve --mcp` | 10 万行以上、grep 找代码开始费劲的仓库，详见 [`../tool/codegraph.md`](../tool/codegraph.md) |
 | filesystem | 受控地读写指定目录 | `claude mcp add fs -- npx -y @modelcontextprotocol/server-filesystem <路径>` | 需要访问项目外的固定目录 |
 | playwright | 驱动浏览器：打开页面、点击、截图 | `claude mcp add playwright -- npx -y @playwright/mcp@latest` | 调前端、复现 UI bug、写端到端测试 |
 | sentry | 查线上错误和堆栈 | `claude mcp add --transport http sentry https://mcp.sentry.dev/mcp` | 排查线上报错（需 OAuth 登录） |
