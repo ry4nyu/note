@@ -1,22 +1,18 @@
-# Windows 原生环境补充说明
+# 在 Windows 上启动编程助手
 
-**主文档都按 Linux / WSL 写**：`claude/`、`codex/`、`pi/` 里的命令、路径、脚本一律是 bash 与 POSIX 路径。本篇只收**在 Windows 原生环境里跑这三个工具**时的差异，其余场景请直接用 WSL（见 [`wsl.md`](./wsl.md)）。
+项目平时就用 Visual Studio、MSBuild 或 PowerShell 运行，可以继续在 Windows 工作。如果项目依赖 Linux 脚本，先看 [WSL 安装指南](./wsl.md)。
 
-## 0. 什么时候才用 Windows 原生
+## 1. 在 PowerShell 里安装一个工具
 
-只有依赖 Windows 工具链的活儿才留在原生：.NET / WPF / WinForms、MSBuild、COM、注册表、Windows 服务、驱动、Office 插件、VS 工具链。其它（Java / Go / Node / Python / 前端 / 部署在 Linux 的服务）一律进 WSL —— 环境与生产一致，文件 IO 也快得多。
+已有可用版本就跳过安装。下面的命令会安装软件，npm 会写入全局目录。选择一行执行，然后重开终端，运行对应的检查命令。
 
-只读代码、评审、写文档这类不动工具链的活，原生最省事。
+| 工具 | 安装命令 | 检查 | 接下来 |
+|---|---|---|---|
+| Claude Code | `winget install --id Anthropic.ClaudeCode -e` | `claude --version` | [启动和登录](./claude/README.md) |
+| Codex CLI | `npm install -g @openai/codex` | `codex --version` | [启动和登录](./codex/README.md) |
+| Pi | `npm install -g --ignore-scripts @earendil-works/pi-coding-agent` | `pi --version` | [启动和登录](./pi/README.md) |
 
-## 1. 安装
-
-| 工具 | PowerShell |
-|---|---|
-| Claude Code | `irm https://claude.ai/install.ps1 \| iex`，装到 `%USERPROFILE%\.local\bin` |
-| Codex | `powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 \| iex"` |
-| Pi | `npm install -g --ignore-scripts @earendil-works/pi-coding-agent`（Node ≥ 22.19） |
-
-三个都支持 `npm i -g` 兜底：`@anthropic-ai/claude-code`、`@openai/codex`。装完重开终端刷新 PATH。
+npm 方式需要先装 Node.js。遇到 `&&` 报错或中文乱码时，先[检查 PowerShell 版本](./powershell.md)。如果已经能对话，可以先跳过后面的配置。
 
 ## 2. 配置目录
 

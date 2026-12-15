@@ -1,14 +1,14 @@
-# WSL 开发环境配置
+# 在 Windows 上运行 Linux 项目
 
-Windows 11 + WSL 2。装完后**有两件事必须配**，不配后面全是坑：镜像模式网络、禁止 WSL 调 Windows 程序。
+WSL 让你在 Windows 上打开 Linux 终端。项目已经能在 [Windows 原生环境](./windows.md)运行时，可以直接[选择编程助手](./README.md)。
 
-## 0. 检查清单
+## 先检查是否已经装好
 
-- [ ] BIOS 虚拟化已开，`wsl -l -v` 的 VERSION 是 `2`
-- [ ] `%USERPROFILE%\.wslconfig` 写了 `networkingMode=mirrored`
-- [ ] `/etc/wsl.conf` 写了 `[interop] enabled = false` / `appendWindowsPath = false`
-- [ ] 改完执行过 `wsl --shutdown`，再重进
-- [ ] 两条验证通过（2.3、3.4）
+在 PowerShell 里运行 `wsl -l -v`。如果列表里已有发行版且 VERSION 为 2，打开该发行版，进入项目目录即可。没有发行版就按第 1 节安装。
+
+- 只有访问 Windows 本地代理或使用 VPN 出现问题时，再看第 2 节的网络设置。
+- 如果 Linux 终端误用 Windows 程序，看第 3 节。需要 `explorer.exe` 等程序时保留互操作。
+- 修改设置前备份原文件。`wsl --shutdown` 会停止所有正在运行的发行版，先保存工作。
 
 ## 1. 安装
 
@@ -17,31 +17,23 @@ Windows 11 + WSL 2。装完后**有两件事必须配**，不配后面全是坑�
 - Windows 11（或 Win10 2004+/19041+），64 位。
 - BIOS/UEFI 开启虚拟化：Intel VT-x / AMD SVM。任务管理器 → 性能 → CPU 显示"虚拟化: 已启用"。
 
-### 1.2 一键安装
+### 1.2 安装默认发行版
+
+在管理员 PowerShell 中运行下列命令。它会启用相关系统功能并安装默认发行版，按提示重启电脑。
 
 ```powershell
-wsl --install                  # 装 WSL 2 + 默认 Ubuntu，完成后重启
-wsl --install -d Ubuntu-26.04  # 指定发行版，--no-launch 只装不启动
-wsl --list --online            # 看有哪些
+wsl --install
 ```
 
-重启后自动弹出 Ubuntu 窗口，按提示建用户名密码（输密码不回显，正常）。
+第一次打开 Ubuntu，按提示创建 Linux 用户并设置密码。输入密码时屏幕不会显示字符。
 
-> 装不上基本都是网络问题，不是虚拟化问题——见 5.2。WSL 下载器走 WinINet/WinHTTP，浏览器能上网不代表它能下载。
+想换发行版，先用 `wsl --list --online` 查名称，再按 [Microsoft 安装说明](https://learn.microsoft.com/en-us/windows/wsl/install)选择安装。遇到虚拟化报错看 5.1，下载卡住看 5.2。
 
-### 1.3 确认是 WSL 2
+### 1.3 验证安装
 
-```powershell
-wsl -l -v                      # VERSION 列应为 2，STATE 为 Running/Stopped
-wsl --set-default-version 2
-wsl --set-version Ubuntu 2     # 仍是 1 的手动转换
-```
+回到 PowerShell 运行 `wsl -l -v`。如果 Ubuntu 的版本仍是 1，先备份重要文件，再运行 `wsl --set-version Ubuntu 2` 转换。其他发行版请替换成列表里的实际名称。
 
-```bash
-sudo apt update && sudo apt upgrade -y
-sudo apt install wl-clipboard
-uname -a                       # 确认内核
-```
+打开 Linux 终端，运行 `uname -a`。能看到 Linux 内核信息，就可以[安装助手](./README.md)了。
 
 ### 1.4 `wsl --install` 报"无效的命令行选项"
 
@@ -54,17 +46,11 @@ dism.exe /online /enable-feature /featurename:VirtualMachinePlatform /all /nores
 
 然后装 WSL2 内核更新包（搜"WSL2 Linux kernel update package for x64"），回到 1.3。
 
-## 2. 必配一：镜像模式
+## 2. 可选的镜像网络
 
-### 2.1 为什么必须配
+### 2.1 什么时候尝试
 
-默认 NAT 模式下 WSL 是独立虚拟网卡 + 私有 IP，带来三个固定麻烦：
-
-- Windows 侧的代理软件只监听 `127.0.0.1`，WSL 看不到 → 每次启动报"检测到 localhost 代理配置，但未镜像到 WSL"，`http_proxy` 为空，一切下载都失败。
-- 局域网其他机器访问 WSL 要手动端口转发 + 放行防火墙，IP 一变就得重配。
-- 连 VPN 时路由/DNS 容易坏。
-
-镜像模式让 WSL 和 Windows 共用网络接口，以上全部消失。
+默认网络下，Linux 里的 `127.0.0.1` 通常指向 Linux 自己。如果代理只监听 Windows 本机地址，WSL 可能连不上。在支持镜像网络的 Windows 11 上可以尝试下面的配置，再验证代理和 VPN 是否正常。
 
 ### 2.2 配置
 
@@ -77,109 +63,36 @@ dnsTunneling=true
 autoProxy=true
 ```
 
-**当前机器上的实际配置就是这样，已验证可用**（代理 xray 监听 `127.0.0.1:10808`，WSL 内自动拿到 `http_proxy`）。
+### 2.3 验证与恢复
 
-生效：
+保存所有 WSL 会话的工作，在 Windows PowerShell 中运行 `wsl --shutdown`。重新打开 Linux 终端，重试之前失败的下载或连接。需要代理时，在本机检查代理地址，分享日志前删掉凭据。
 
-```powershell
-wsl --shutdown      # 会关掉所有 WSL 会话
-```
+如果切换后出现端口冲突或 VPN 异常，恢复原来的 `.wslconfig`，再次关闭并启动 WSL。其他网络模式（如 `consomme`）和版本要求见 [Microsoft 的 WSL 配置说明](https://learn.microsoft.com/en-us/windows/wsl/wsl-config)。
 
-### 2.3 验证
+## 3. 避免 Linux 误用 Windows 程序
 
-```bash
-env | grep -i proxy                                   # 应有 http_proxy=http://127.0.0.1:10808
-ip -4 addr | grep -c 'inet 172\.'                     # 应为 0（没有 NAT 私网地址了）
-curl -sS -o /dev/null -w '%{http_code}\n' https://www.google.com   # 200
-```
+### 3.1 先查命令来自哪里
 
-启动时不再出现 localhost 代理警告，即成功。
+在 Linux 终端运行 `type -a node npm git`。如果需要的工具都来自 Linux 目录，可以保持默认配置。如果命令指向 `/mnt/c/` 下的 Windows 安装目录，先确认 Linux 里也装了对应工具。
 
-### 2.4 镜像模式的副作用
+### 3.2 只调整命令搜索路径
 
-- WSL 的 `127.0.0.1` 与 Windows 同源：**Windows 已占用的端口，WSL 里绑不上**。真需要就配 `ignoredPorts=3000,9090`（镜像模式专用）。
-- 反过来 WSL 里起的服务，Windows 侧 `localhost:端口` 直接能访问，不用再 `localhostForwarding` 折腾。
-
-### 2.5 备选：consomme 模式
-
-镜像模式出问题（端口冲突、VPN、防火墙误拦）时换它，WSL 2.9.3+：
-
-```ini
-[wsl2]
-networkingMode=consomme
-virtio=true
-```
-
-用户态 NAT，行为仍属 NAT 一类：localhost 转发有，局域网访问仍需端口转发。旧名 `virtioproxy` 也认。
-
-| 模式 | 网络身份 | Windows → WSL | 局域网 → WSL | 继承系统代理 |
-| --- | --- | --- | --- | --- |
-| `nat`（默认） | 私有 IP | localhost 转发 | 端口转发 | 否 |
-| `mirrored`（推荐） | 共用 Windows 网卡 | localhost 全通 | 通 | `autoProxy=true` 自动 |
-| `consomme` | 私有 IP（用户态 NAT） | localhost 转发 | 端口转发 | 否 |
-| `none` | 无网络 | — | — | — |
-
-> `networkingMode=nat` 失败时 WSL 会自动回落到 consomme（2.3.25+），所以"NAT 模式"下的怪行为先确认实际跑的哪个。
-
-## 3. 必配二：禁止 WSL 调用 Windows 程序
-
-### 3.1 为什么
-
-WSL 默认开启 interop，并把 Windows `PATH` 追加到 Linux `PATH` 后面。后果：Linux 里能跑 `notepad.exe`、`explorer.exe .`，`which code` 可能指向 Windows 的 exe，补全和脚本里混进 `.exe`，PATH 里多出几十条 `/mnt/c/...`。
-
-### 3.2 配置
-
-编辑发行版内 `/etc/wsl.conf`（需要 sudo；**保留已有内容**，不要覆盖 `[boot]`/`[user]`）：
+用管理员权限编辑当前发行版的 `/etc/wsl.conf`。保留其他设置，已有 `[interop]` 段时只更新其中的选项。
 
 ```ini
 [interop]
-enabled = false
-appendWindowsPath = false
+appendWindowsPath=false
 ```
 
-**当前机器上的实际配置**（改前备份在 `/etc/wsl.conf.bak`）：
+这样 WSL 启动时不会自动把 Windows 的程序目录加到 Linux 的 `PATH` 中。仍可通过完整路径调用 Windows 程序。
 
-```ini
-[boot]
-systemd=true
+### 3.3 何时关闭互操作
 
-[user]
-default=ryanyu
+如果还需要禁止直接运行 Windows 程序，可在同一段添加 `enabled=false`。这会影响 `explorer.exe` 和部分编辑器集成。日常使用这些功能时保留默认值。
 
-[interop]
-enabled = false
-appendWindowsPath = false
-```
+### 3.4 验证与恢复
 
-两项可单独用：
-
-| 配置 | 效果 |
-| --- | --- |
-| `appendWindowsPath = false` | 只清 `PATH`，interop 仍可用：`/mnt/c/Windows/explorer.exe .` 还能调，`code .` 这类靠 Windows PATH 的失效 |
-| `enabled = false` | 彻底禁止执行 `.exe` |
-
-### 3.3 副作用
-
-- 所有 `.exe` 调用失效：`explorer.exe .`、`code .`、从 Linux 启动 Windows GUI 程序、Docker Desktop 集成。
-- VS Code Remote-WSL **不受影响**（Windows 侧 `wsl.exe` 拉起远程连接，不走 interop）。
-- 想用 `code .` 或 Docker Desktop 集成，就把这两行删掉。
-- enabled = false 有个缺点：会导致wsl中的claude启动很慢（6s), rg 无效
-
-### 3.4 验证
-
-```bash
-echo $PATH | tr ':' '\n' | grep -c '^/mnt/c'   # 0
-command -v notepad.exe                         # 空
-notepad.exe                                    # 报 UtilAcceptVsock ... accept4 failed
-```
-
-`cat /proc/sys/fs/binfmt_misc/WSLInterop` 在 WSL 3.x 下仍显示 `enabled`，**别拿它判断**。
-
-仅在本次会话临时禁用（重启发行版即恢复）：
-
-```bash
-sudo sh -c 'echo 0 > /proc/sys/fs/binfmt_misc/WSLInterop'
-```
+保存工作后，在 PowerShell 中执行 `wsl --shutdown`，再打开 Linux 终端运行 `type -a node npm git`。确认实际使用的路径符合预期。若常用命令失效，恢复原配置并重启 WSL。
 
 ## 4. 日常操作
 
@@ -246,7 +159,7 @@ Windows 的 `PATH` 已在第 3 节关掉；其他变量要传用 `WSLENV`（`$en
   ```
 
 - DNS 解析不了内网域名：先确认 `.wslconfig` 里有 `dnsTunneling=true`（已配）。还不行就 `generateResolvConf=false` 并自己维护 `/etc/resolv.conf`。
-- Windows 侧改代理端口/开关后，WSL 里执行 `wsl --shutdown` 再进才会重新镜像。
+- Windows 侧改代理端口/开关后，在 Windows PowerShell 中执行 `wsl --shutdown` 再进才会重新镜像。
 
 ## 5. 排错
 

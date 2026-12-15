@@ -1,14 +1,16 @@
-# Hook
+# 让 Claude 在会话开始时显示项目状态
 
-在 Claude Code 生命周期的特定节点**自动执行命令**：会话开始、提交提示词、工具调用前后、Agent 结束等。
+每次新开对话，都要告诉 Claude 当前分支和未提交改动？可以让 Hook 在会话开始时运行查询命令。脚本会用你的账号权限执行，先在测试项目中检查脚本，再合并到已有配置。
 
-> 基于 Claude Code 2.1.x、Linux / WSL。事件清单、matcher 规则、退出码与 JSON 字段、默认超时均对过官方 Hooks 参考；第 10 节的示例脚本在本机喂样例 JSON 实测过退出码和输出。机制细节以 `/hooks` 和官方文档为准。Windows 原生的 Hook 差异（`shell: "powershell"`、`.ps1` 编码）见 [`../windows.md`](../windows.md) 第 3 节。
+[选择配置文件](#section-2) · [试运行](#section-3) · [查找未触发的原因](#section-12)
+
+**怎样确认生效**　打开新会话，把得到的分支和改动清单与 `git status --short --branch` 对照。
 
 ## 1. Hook 是什么
 
 Hook 是 Claude Code 生命周期上的**回调**：在指定节点自动跑一条命令（或发 HTTP 请求、调 MCP 工具、跑一次模型判定）。
 
-它和 Skill 的区别是根本性的：**Skill 是给模型的流程知识，模型可以不照做；Hook 由 harness 直接执行，不经过模型判断，写了就一定跑。**
+Skill 描述工作步骤。Hook 由 Claude Code 在事件和条件匹配时触发，仍需检查配置是否加载、命令是否成功。
 
 常见用途：
 
@@ -19,7 +21,9 @@ Hook 是 Claude Code 生命周期上的**回调**：在指定节点自动跑一�
 - 收尾前要求它先跑一遍测试；
 - 会话结束时保存日志、清理临时文件。
 
-> **Hook 是辅助控制，不是完整的安全边界。** 命令 Hook 以**你的完整用户权限**运行，写错了比不写更危险。真正的硬边界仍然是权限系统、沙箱和操作系统权限——见第 12 节。
+> **Hook 是辅助控制，不是完整的安全边界。** 命令 Hook 以**你的完整用户权限**运行，写错了比不写更危险。真正的硬边界仍然是权限系统、沙箱和操作系统权限，见第 11 节。
+
+<a id="section-2"></a>
 
 ## 2. 配在哪
 
@@ -39,6 +43,8 @@ Hook 是 Claude Code 生命周期上的**回调**：在指定节点自动跑一�
 - **`disableAllHooks` 能关掉自己的 Hook，关不掉托管层的**。
 - 直接改设置文件通常会被文件监听器自动拾取；没生效就重启一次会话。
 - ⚠️ **本仓库的 `.claude/` 在 `.gitignore` 里**。往 `.claude/settings.json` 写 Hook 能跑，但**不会提交**。
+
+<a id="section-3"></a>
 
 ## 3. 最小示例：会话开始时注入项目状态
 
@@ -740,6 +746,8 @@ Hook 的工作目录不保证是你敲 `claude` 时所在的位置，`./.claude/
 - **关掉 Hook**：设置里 `"disableAllHooks": true`（`false` 写在项目级可以覆盖用户级的 `true`）；单次运行用 `claude --settings '{"disableAllHooks": true}'`，优先级最高。**没有「关掉某一个 Hook 但保留配置」的办法**，只能删掉那条。托管层设的 Hook 只能由托管层关。
 - **多人共用的仓库慎加阻断类 Hook**：`exit 2` 的误判会直接卡住同事的活。建议先只做记录（写日志），跑一段时间确认不误伤再改成阻断。
 
+<a id="section-12"></a>
+
 ## 12. 排查
 
 **先跑这几条：**
@@ -837,3 +845,8 @@ claude --debug-file /tmp/claude.log       把日志写到固定路径，另开�
 ```
 
 官方文档：[Hooks 参考](https://docs.claude.com/en/docs/claude-code/hooks)、[Hooks 指南](https://docs.claude.com/en/docs/claude-code/hooks-guide)
+
+
+---
+
+示例基于 Claude Code 2.1.x。Windows 下的命令差异可查 [Windows 指南](../windows.md)。[返回 Claude Code 入门](./README.md)

@@ -1,12 +1,15 @@
-# PowerShell 7：装好它，别让 agent 乱写命令
+# 在 Windows 上检查 PowerShell 版本
 
-**一句话**：Windows 原生跑 agent，先把 PowerShell 7（`pwsh`）装上，再在 `AGENTS.md` 里写死"不许用 bash 和 cmd 语法"。Windows 自带的 5.1 语法老、默认编码坑多，是 agent 命令翻车的头号原因。
+助手写的命令在 `&&` 处报错时，先在出错的终端里执行下面两行。
 
-本篇接 [`windows.md`](./windows.md)：那篇讲三个 agent 在 Windows 上怎么配，这篇只讲 shell 本身。
+```powershell
+$PSVersionTable.PSVersion
+Get-Command pwsh -ErrorAction SilentlyContinue
+```
 
-## 1. 为什么必须是 7，不是系统自带的 5.1
+第一行的 Major 是 7，就直接看第 3 节，确认助手也在用这个终端。若是 5，第二行能找到 `pwsh` 就运行它切换版本。找不到再按第 2 节安装。
 
-Windows 自带的是 Windows PowerShell 5.1（`C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe`），20 年没大动过。agent 生成的命令经常是"现代 PowerShell"，跑到 5.1 上就报解析错误：
+## 1. 两个版本有哪些常见差异
 
 | 写法 | 5.1 | 7 |
 |---|---|---|
@@ -21,15 +24,17 @@ Windows 自带的是 Windows PowerShell 5.1（`C:\Windows\System32\WindowsPowerS
 | 重定向 `>` 默认编码 | UTF-16LE（其他工具读成乱码） | UTF-8 无 BOM |
 | `2>&1` 接原生命令 | stderr 变成 ErrorRecord，配 `$ErrorActionPreference='Stop'` 直接中断 | 正常 |
 
-就冲编码和 `&&` 这两条，也值得装 7。装完两个版本**共存**：`pwsh` 是 7，`powershell` 还是 5.1，互不影响。
+装完两个版本**共存**：`pwsh` 是 7，`powershell` 还是 5.1，互不影响。
 
-## 2. 安装
+## 2. 安装 PowerShell 7
+
+以下命令会在 Windows 上新增 PowerShell 7，保留系统自带的 5.1。
 
 ```powershell
 winget install --id Microsoft.PowerShell --source winget -e
 ```
 
-没有 winget 就用 MSI：到 <https://github.com/PowerShell/PowerShell/releases> 下 `PowerShell-7.x.x-win-x64.msi`（7.4 是 LTS，稳定优先选它；个人机追最新正式版）。
+没有 winget 就用 MSI：到 <https://github.com/PowerShell/PowerShell/releases> 下 `PowerShell-7.x.x-win-x64.msi`。
 
 验证：
 
@@ -42,7 +47,7 @@ Get-Command pwsh                                       # 期望 C:\Program Files
 
 ## 3. 让 agent 用 `pwsh`，而不是 bash
 
-| Agent | 怎么切 | 
+| Agent | 怎么切 |
 |---|---|
 | Pi | `~/.pi/agent/settings.json` 里 `defaultTools` 去掉 `bash`、加 `powershell`：`["-bash", "+powershell"]`。细节见 [`windows.md`](./windows.md) 第 5 节 |
 | Claude Code | settings 的 `env` 里 `"CLAUDE_CODE_USE_POWERSHELL_TOOL": "1"`。细节见 [`windows.md`](./windows.md) 第 3 节 |
@@ -62,13 +67,13 @@ $env:PATH                     → 返回空说明它把 PowerShell 变量写成�
 
 PowerShell 不是 bash 的方言，是另一套语言：管道传**对象**不是文本，变量是 `$env:NAME` 不是 `$NAME`，转义是反引号不是反斜杠。agent 训练数据里 bash 占压倒多数，所以下面这些错误会反复出现。
 
-### 4.1 命令名：Unix 命令根本不存在
+### 4.1 命令名：确认命令在当前终端指向哪个程序
 
 | ❌ agent 常写 | ✅ 正确 |
 |---|---|
 | `cat file` / `head -n 20 f` / `tail -n 20 f` | `Get-Content f` / `Get-Content f -TotalCount 20` / `-Tail 20` |
 | `grep -rn pat .` | `Select-String -Path .\*.cs -Pattern 'pat'`（递归用 `Get-ChildItem -Recurse -Include *.cs \| Select-String pat`） |
-| `find . -name '*.cs'` | `Get-ChildItem -Recurse -Filter *.cs` |
+| `find . -name '*.cs'` | `Get-ChildItem -Recurse -Filter *.cs`。注意 `find` 会解析到 `C:\Windows\System32\find.exe`（在文件里搜字符串），`find . -name ...` 直接报 `FIND: Parameter format not correct` |
 | `which dotnet` | `Get-Command dotnet` |
 | `touch f` | `New-Item -ItemType File f`（文件已存则报错，加 `-Force`） |
 | `mkdir -p d` | `New-Item -ItemType Directory -Force d` |
@@ -85,8 +90,8 @@ PowerShell 不是 bash 的方言，是另一套语言：管道传**对象**不�
 | 别名 | 实际执行的是 |
 |---|---|
 | `where` | `Where-Object`，不是 `where.exe`；查可执行文件用 `Get-Command` 或 `where.exe` |
-| `sc` | `Set-Content`，不是 `sc.exe` 服务管理 |
-| `ls` / `dir` / `type` | `Get-ChildItem` / `Get-ChildItem` / `Get-Content`，输出是对象不是文本行 |
+| `sc` | ⚠️ **只有 5.1 是** `Set-Content`；7 里这个别名已移除，`sc query` 就是真 `sc.exe`。写 `sc.exe` 两个版本都稳 |
+| `cat` / `ls` / `dir` / `type` | `Get-Content` / `Get-ChildItem` / `Get-ChildItem` / `Get-Content`，输出是对象不是文本行 |
 
 ### 4.2 变量与引号
 
@@ -135,38 +140,51 @@ $LASTEXITCODE                   # 原生命令的退出码；$? 只是布尔值�
 
 Windows 原生场景下，一律 `pwsh` + 上面的对照表，比"混用两个 shell"省事。
 
-## 5. 抄这段到 `AGENTS.md`
+### 4.6 关掉 ANSI，减少输出中的颜色控制符
 
-规则文件每轮都进上下文，所以要短、要硬、要可自检。用英文写：同样信息量比中文省 token。
+pwsh 7 的格式化器即使 stdout 被 agent 用管道接走，也照样写 ANSI 颜色序列。实测 `Get-ChildItem` 列一个目录：**16 个转义序列、607 字节**，模型看到的是 `[32;1mName[0m[32;1m Length[0m` 这种碎片——白烧 token，还容易把列名读错。错误记录（`Line |` 那种插入符图）也带同样的彩色前缀。
 
-````markdown
+一次性关掉（PowerShell 7.2+ 认 `NO_COLOR` 约定）：
+
+```powershell
+[Environment]::SetEnvironmentVariable('NO_COLOR','1','User')
+```
+
+同一条命令实测：ANSI 序列 **0 个**，体积 607 → 519 字节（−15%）。注意这是**用户级环境变量，改的是账号全局状态**，之后所有遵守该约定的 CLI 都没彩色了；已经在跑的 agent 进程要重启才继承。
+
+回退：
+
+```powershell
+[Environment]::SetEnvironmentVariable('NO_COLOR', $null, 'User')
+```
+
+两个容易踩的点：
+
+- `$PSStyle.OutputRendering = 'PlainText'` 效果一样，但那是会话内设置，agent 每条命令都得写一遍；`NO_COLOR` 一次到位。
+- **它管不到列截断**。重定向时格式化宽度固定 120 列，超长值仍被 `…` 砍掉（`C:\Windows\System32\07409496-a423-4a3…` 就是这么来的）。要完整值，让 agent 加 `| Out-String -Width 200`，或改用 `-ExpandProperty`、`ConvertTo-Json -Compress`。这条值得写进 `AGENTS.md`，`NO_COLOR` 不用写——环境变量已经替你做了。
+
+## 5. 把终端约定写进 `AGENTS.md`
+
+把下面这段加到仓库的规则文件。已有一级标题时，将 `# Shell environment` 改为二级标题。
+
+```markdown
 # Shell environment
 
-Windows 10/11. Shell: PowerShell 7 (`pwsh`). Never bash/sh/cmd syntax.
+Use PowerShell 7 (`pwsh`) on Windows.
 
-- Forbidden: `cat head tail grep sed awk find xargs touch which sudo chmod`,
-  `bash -c`, and cmd forms (`dir /s`, `type`, `del`, `copy`, `2>nul`).
-  `where`/`sc`/`type` are aliases, not exes: use `where.exe`, `sc.exe`, `Get-Content`.
-- Instead: `Get-Content`, `Select-String`, `Get-ChildItem -Recurse -Filter *.cs`,
-  `New-Item -ItemType File|Directory -Force`, `Remove-Item -Recurse -Force`,
-  `Copy-Item -Recurse`, `Get-Command`, `$env:VAR`, `2>$null`.
-- Chain with `;` or `if ($?) { ... }`, continue lines with a backtick. After a native
-  command check `$LASTEXITCODE`, not `$?`.
-- Prefer `read`/`write`/`edit`/`grep`/`find`/`ls` tools over shell.
-- Quote paths containing spaces. Write `.ps1` as UTF-8. Garbled output means an
-  encoding problem: fix the encoding, don't retry variants.
-- Unsure of the shell: `$PSVersionTable.PSVersion` (7.x = correct).
-````
+- Write commands in PowerShell syntax. Use `$env:NAME` for environment variables, here-strings for multiline text, and `2>$null` to discard stderr. Avoid Bash and cmd.exe wrappers.
+- Use the repository as the working directory. If each tool call starts a new process, set the working directory for each call and keep temporary variables and functions in that call.
+- Use `rg` for search and full cmdlet names for file operations, such as `Get-Content`, `Get-ChildItem`, and `Copy-Item`. Use `-LiteralPath` for exact paths where supported. Quote paths with spaces and use `&` to run an executable at a quoted path.
+- Use `&&` when the next command depends on success. Use separate statements for independent commands. Check `$LASTEXITCODE` immediately after a native command when its exit code matters. Use `-ErrorAction Stop` on cmdlets whose failure should stop the script.
+- Read complete values with `Select-Object -ExpandProperty <Property>` or `ConvertTo-Json -Compress` when table output is truncated. Save `.ps1` files as UTF-8.
+```
 
-两条省上下文的规矩：
-
-- **对照表不进规则文件**。`AGENTS.md` 只留“禁用什么 + 常用替代”，第 4 节的完整 bash→PowerShell 映射另存一份 reference，撞到具体命令时再读。
-- **项目用不到的条目就删**（`.ps1` 编码、`git` 这类），规则越短，遵守率越高。
+按项目需要增删条目。涉及具体命令的 Bash → PowerShell 对照见本篇第 4 节。若已按第 4.6 节设置 `NO_COLOR`，规则文件里可以省掉这项设置。
 
 ## 6. 落地清单
 
 1. `winget install --id Microsoft.PowerShell -e`，`pwsh -NoProfile -Command '$PSVersionTable.PSVersion'` 看到 7.x。
 2. 关掉 agent 的 bash 工具（见第 3 节），只留一个 shell。
-3. 把第 5 节那段贴进 `AGENTS.md`（Pi：`~/.pi/agent/AGENTS.md` 或仓库根；Claude Code：`CLAUDE.md`；Codex：`AGENTS.md`）。
+3. 把第 5 节那段贴进 `AGENTS.md`（Pi：`~/.pi/agent/AGENTS.md` 或仓库根；Claude Code：`CLAUDE.md`；Codex：`AGENTS.md`），再按第 4.6 节设好 `NO_COLOR=1` 并重启 agent。
 4. 让 agent 跑一遍第 3 节的三条自检，确认它在 `pwsh` 里。
 5. 第一个真实任务跑完，`git diff` 看它有没有偷偷改配置或写出一堆 `.bak`。

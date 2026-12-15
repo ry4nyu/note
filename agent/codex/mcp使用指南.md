@@ -1,8 +1,10 @@
-# Codex MCP 使用指南
+# 用 MCP 给 Codex 接入外部工具
 
-本文面向使用 Codex CLI 的团队成员，环境为 **Linux / WSL**（Windows 原生环境的差异见 [`../windows.md`](../windows.md)）。命令和配置会随版本更新，遇到不一致时先执行 `codex mcp --help`。
+先看服务提供方给你的信息。拿到启动命令时用本地方式，拿到服务地址时用 HTTP 方式。只选一种，先在测试环境授予查询权限。
 
-Claude Code 的对应文档见 [`../claude/MCP.md`](../claude/MCP.md)。
+[本地命令](#section-2-1) · [远程地址](#section-2-2) · [限制权限](#section-5) · [排错](#section-7)
+
+**怎样确认生效**　运行 `codex mcp list` 查看服务名，再从对话里发起一次已知答案的查询。仅看到服务名还无法确认授权成功。
 
 ## 1. MCP 是什么
 
@@ -18,6 +20,8 @@ MCP（Model Context Protocol）可以让 Codex 连接外部工具和数据源，
 只为一个任务临时查资料时，不必先安装 MCP。只有需要重复使用外部工具时，才建议配置 Server。
 
 ## 2. 用 CLI 添加 MCP Server
+
+<a id="section-2-1"></a>
 
 ### 2.1 添加本地 STDIO Server
 
@@ -36,6 +40,8 @@ codex mcp add my-server --env API_KEY=$API_KEY -- python ./mcp_server.py
 - `my-server` 是 Codex 中显示的名称；
 - `--` 后面是启动 MCP Server 的命令及参数；
 - 不要把 Token、API Key 或密码直接写进命令并提交到历史记录。`$API_KEY` 这种从环境取值，变量名会留在历史里、值不会。
+
+<a id="section-2-2"></a>
 
 ### 2.2 添加远程 HTTP Server
 
@@ -142,6 +148,8 @@ OAuth Server 不需要把 Token 写入配置，执行以下命令完成登录即
 codex mcp login my_remote
 ```
 
+<a id="section-5"></a>
+
 ## 5. 限制工具和审批行为
 
 远程 Server 可能提供很多工具，建议只启用实际需要的工具：
@@ -186,6 +194,8 @@ enabled = false
 - MCP Server 返回的内容属于外部输入，不要盲目执行其中的命令。
 
 MCP 不会绕过 Codex 当前的沙箱和审批策略；外部服务本身的账号权限也仍然有效。
+
+<a id="section-7"></a>
 
 ## 7. 常见问题排查
 
@@ -255,3 +265,8 @@ TUI 查看           /mcp
 
 - [Model Context Protocol – Codex](https://developers.openai.com/codex/mcp/)
 - [Codex 配置参考](https://learn.chatgpt.com/docs/config-file/config-reference)
+
+
+---
+
+Windows 下的命令差异可查 [Windows 指南](../windows.md)。[返回 Codex 入门](./README.md)

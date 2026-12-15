@@ -1,6 +1,10 @@
-# Codex Subagent 使用指南
+# 让 Codex 分头核对同一项改动
 
-本文面向使用 Codex CLI 的团队成员，也适用于 Codex App 和 IDE 扩展。Subagent 是由主 Agent 委派出来、负责一个边界清晰任务的子 Agent；多个 Subagent 可以并行工作，主 Agent 最后汇总结果。
+一次改动既涉及实现又涉及文档，可以请两个子代理分别核对。先用内置代理完成一次只读调查，暂时不用写配置。
+
+[发出第一条请求](#section-2) · [查看进度](#section-3) · [检查结果](#section-8)
+
+**怎样确认生效**　要求每个结论附文件路径和证据。主对话汇总时，把互相冲突的判断留给你复核。
 
 ## 1. 什么时候使用
 
@@ -19,6 +23,8 @@
 - 只是想让主 Agent 多想一会儿。
 
 Subagent 会额外消耗 Token，因为每个子 Agent 都会独立进行模型推理和工具调用。先从两个或三个边界清晰的子任务开始。
+
+<a id="section-2"></a>
 
 ## 2. 最简单的用法
 
@@ -46,6 +52,8 @@ Subagent 会额外消耗 Token，因为每个子 Agent 都会独立进行模型�
 2. 是否只读，是否允许修改文件；
 3. 是否要等待全部结果；
 4. 返回哪些证据，例如文件路径、符号、复现步骤和测试命令。
+
+<a id="section-3"></a>
 
 ## 3. CLI 中查看和管理线程
 
@@ -182,6 +190,8 @@ interrupt_message = true
 
 并行只适合独立任务。若任务存在严格先后关系，直接按顺序执行，避免为了“多 Agent”增加协调成本。
 
+<a id="section-8"></a>
+
 ## 8. 权限、安全和结果检查
 
 - Subagent 继承主会话的沙箱和审批策略；先在主会话选择正确的权限模式，再委派任务。
@@ -209,3 +219,8 @@ interrupt_message = true
 - [Subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents.md)
 - [Codex 配置基础](https://learn.chatgpt.com/docs/config-file/config-basic)
 - [权限与安全](https://learn.chatgpt.com/docs/agent-approvals-security.md)
+
+
+---
+
+Windows 下的命令差异可查 [Windows 指南](../windows.md)。[返回 Codex 入门](./README.md)

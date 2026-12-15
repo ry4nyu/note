@@ -1,8 +1,10 @@
-# MCP
+# 用 MCP 给 Claude 接入外部工具
 
-用 MCP（Model Context Protocol）把 Claude Code 连到**外部工具和数据源**：文档检索、浏览器、设计稿、GitHub、内部 API、数据库等。
+如果需要查询项目之外的文档，可以通过 MCP 连接提供搜索能力的服务。先选一个可信的只读服务，确认查询内容可以发给它。
 
-> 基于 Claude Code 2.1.x、Linux / WSL。命令、作用域和默认值在本机 2.1.x 上实测过；标「官方文档口径」的内容没有本地复现。遇到不一致先跑 `claude mcp --help` 和 `/mcp`。什么时候该用 MCP 见 [`README.md`](./README.md#扩展能力怎么选)。
+[选择生效范围](#section-2) · [添加服务](#section-3) · [发起查询](#section-5) · [排错](#section-8)
+
+**怎样确认生效**　用 `/mcp` 查看连接，再查一份你知道标题的文档。打开返回的链接核对内容。
 
 ## 1. MCP 是什么
 
@@ -18,6 +20,8 @@ MCP 是给模型**加工具**，不是教模型怎么干活。常见的连接方
 配置里 `type` 的合法取值实测为：`stdio`、`sse`、`http`、`streamable-http`、`ws`、`sdk`、`claudeai-proxy`（后两个是内部用途，手写配置用不到）。
 
 **先想清楚要不要装。** 只为一个任务临时查资料，用 WebSearch / WebFetch 或直接读文件通常更快。**同一个外部工具你会反复用到时，才值得配 Server。** Server 的工具定义会占上下文，装多了会挤掉真正要看的代码。
+
+<a id="section-2"></a>
 
 ## 2. 三个作用域
 
@@ -35,6 +39,8 @@ MCP 是给模型**加工具**，不是教模型怎么干活。常见的连接方
 - **`~/.claude/settings.json` 不放 `mcpServers`**——那是配模型、权限、shell 的地方。写在那儿无效。
 - 三个作用域**同时生效**，不是三选一。同名时优先级 **`local` > `project` > `user`**，且是**整体覆盖、不合并**（官方文档口径）——高优先级那份怎么写就怎么用，字段不会和低优先级拼起来。
 - 想确认某个 Server 装在哪：`claude mcp get <name>` 第一行就是作用域。
+
+<a id="section-3"></a>
 
 ## 3. 用 CLI 添加 Server
 
@@ -211,6 +217,8 @@ claude mcp reset-project-choices
 
 这个文件**不要提交、不要手工大改**，用 `claude mcp add/remove` 维护最稳。
 
+<a id="section-5"></a>
+
 ## 5. 在会话里用
 
 ### 5.1 `/mcp`
@@ -277,6 +285,8 @@ MCP 工具在模型眼里是 `mcp__<server>__<tool>`。Server 叫 `codegraph`、
 - **密钥不进仓库**：`.mcp.json`、Skill、Hook 里都不写 Token / API Key / 私钥。
 - **只读验证优先**：先用只读请求确认工具行为，再允许写入、删除、发消息这类操作。
 - **第三方 Server 要确认来源**：装之前确认仓库归属、维护活跃度和它要访问的范围；公司合规要求先过一遍（见 [`../README.md`](../README.md)）。
+
+<a id="section-8"></a>
 
 ## 8. 排查
 
@@ -347,3 +357,8 @@ claude mcp get <name>    看单个 Server 的作用域 / 状态 / 命令
             .mcp.json 是代码，克隆陌生仓库先看；MCP 返回内容是外部输入，不要当指令执行
             npx -y 不锁版本 = 每次拉最新，能锁就锁
 ```
+
+
+---
+
+示例基于 Claude Code 2.1.x。Windows 下的命令差异可查 [Windows 指南](../windows.md)。[返回 Claude Code 入门](./README.md)

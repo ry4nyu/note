@@ -1,32 +1,10 @@
-# dbx：Windows 桌面版数据库客户端 + MCP Server
+# dbx　从 Windows 或 WSL 查询数据库
 
-**仓库**：<https://github.com/t8y2/dbx>
-**类型**：桌面客户端 + MCP Server
+先准备只读测试账号，限制到测试库。第一次只查一张表的字段名，核对结果后再决定是否开放数据查询。不要把凭据贴进对话。
 
-25MB 单文件数据库客户端，支持 100+ 种数据库（MySQL、PostgreSQL、SQLite、Redis、MongoDB、ClickHouse、SQL Server、Oracle……），不需要 Java 运行时。
+**第一次试用**　只想自己查表，完成第一节的桌面安装即可。要让助手查表，再读第二至四节，选用与你的助手对应的配置。
 
-两个用途：**Windows 上当 GUI 客户端用**，以及**让 WSL 里的 agent 通过 MCP 查你已配好的连接**。
-
-## 没有它之前
-
-| 做法 | 代价 |
-|---|---|
-| DataGrip / Navicat / DBeaver | 要 Java、要许可证、启动慢；而且它们都只是给人看的 |
-| `mysql -e` / `psql -c` 手敲 | 密码进 shell 历史；改一个字段名要重开一次命令行 |
-| 手动“贴 schema + 贴数据”给 agent | agent 自己看不到库，你成了人肉代理：查一次、贴一次、改 SQL 再贴一次 |
-| 把库密码写进环境变量让 agent 直连 | 能跑，但没人管得住它 `DROP TABLE`，也没审计 |
-
-关键差别不是“能不能连库”，而是**权限闸门在那里**：以前要么完全不放，要么一旦放开就什么都能干；DBX 把闸门放在 UI 里，三档可选、每次请求重读。
-
-## 优点 / 缺点
-
-| 优点 | 缺点 |
-|---|---|
-| 25MB 单文件、100+ 种数据库、无 Java | 桌面端在 Windows 侧，WSL 里就得靠 HTTP 跳一层（见第二节的架构约束） |
-| 权限三档在 UI 里改，改完立刻生效 | 要多养一个常驻进程（`dbx-mcp.exe --http`） |
-| MCP 走 Streamable HTTP + Bearer，连接和密钥都留在 Windows | 密钥在 Windows 凭据管理器，Linux 版 MCP 读不到 —— 不是配置问题，是设计 |
-| agent 能拿紧凑 schema，比自己翻表省上下文 | 开了读写权限后，agent 真能改数据；日常建议只给只读 |
-| 查完能让结果直接回到桌面端看 | GUI 深度不如专业客户端（执行计划可视化、数据同步这些） |
+[项目仓库](https://github.com/t8y2/dbx) · [其他工具](./README.md)
 
 ## 一、Windows 桌面版安装
 
@@ -219,3 +197,13 @@ DBX 桌面端**不用一直开着**也能查库，只有最后那两个 UI 工�
 - **慢查询超时**：pi 加 `"timeout": 120`（秒），Codex 调 `tool_timeout_sec`；更稳的是把查询范围缩小。
 - **想看 SQL 报错细节**：Windows 侧临时加 `DBX_MCP_DEBUG_SQL=1`，排完删掉。
 - **DuckDB / Oracle / 达梦 / 金仓连不上**：走 DBX Agent/JDBC，先在桌面端 Driver Manager 装对应 Agent + JDBC Driver + JRE，MCP 不捆绑厂商驱动。
+
+## 适用范围和限制
+
+| 优点 | 缺点 |
+|---|---|
+| 25MB 单文件、100+ 种数据库、无 Java | 桌面端在 Windows 侧，WSL 里就得靠 HTTP 跳一层（见第二节的架构约束） |
+| 权限三档在 UI 里改，改完立刻生效 | 要多养一个常驻进程（`dbx-mcp.exe --http`） |
+| MCP 走 Streamable HTTP + Bearer，连接和密钥都留在 Windows | 密钥在 Windows 凭据管理器，Linux 版 MCP 读不到 —— 不是配置问题，是设计 |
+| agent 能拿紧凑 schema，比自己翻表省上下文 | 开了读写权限后，agent 真能改数据；日常建议只给只读 |
+| 查完能让结果直接回到桌面端看 | GUI 深度不如专业客户端（执行计划可视化、数据同步这些） |

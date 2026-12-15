@@ -1,33 +1,10 @@
-# diagram-design：让 agent 画出不像 AI 画的图
+# diagram-design　为文档制作流程图
 
-**仓库**：<https://github.com/cathrynlavery/diagram-design>
-**类型**：Skill（部分 agent 有插件 / 命令）
+适合已经明确流程、需要调整布局的场景。如果需要从图跳到代码，参看 [archify](./archify.md)。
 
-跟 agent 说人话，它产出一个**自包含的 `.html`（内联 SVG）**，双击就能开。作者是设计师，整个 skill 核心是"把品味写下来"：一个强调色、1px 细线、无阴影、所有坐标对齐 4px 网格。有 45 种图型，每种带 minimal light / minimal dark / full-editorial 三个静态版本。
+**第一次试用**　给出「提交申请、审批、通过或退回」四个步骤，要求生成内嵌 SVG 的 HTML。打开文件，检查退回路径和缩小后的文字。
 
-设计规则里那句最值钱：**最高质量的动作通常是删掉。** 每个节点都要有存在的理由，强调色只留给读者最该先看的 1~2 个东西。
-
-## 没有它之前
-
-| 做法 | 代价 |
-|---|---|
-| 直接让 agent 画 SVG / Mermaid | 一堆圆角框 + 渐变 + 阴影，跟你的文档、PPT、网站完全不搭 |
-| Mermaid 写进 Markdown | 自动布局不可控，稍微复杂就糊成一团；样式只有渲染器主题 |
-| draw.io / Excalidraw 手拖 | 对齐、连线、间距全手调，方案一变整张重画 |
-| 在 Figma 里做 | 半小时起，本来只是想给博客配一张图，最后干脆不配了 |
-
-模型本来就把内容理解对了，缺的是**审美**。这个 skill 就是把审美固化成规则。
-
-## 优点 / 缺点
-
-| 优点 | 缺点 |
-|---|---|
-| 一图一 HTML，内联 SVG，无 JS、无外部图片，离线可开 | 输出质量取决于你用的模型，**同一个提示词两次布局会不一样** |
-| 45 种图型，覆盖架构、时序、象限、甘特、桑基、Wardley、爆炸轴测…… | 产物不是可编辑源格式：**没有文本可以 diff**，PR 里没法评审 |
-| 能把现有 draw.io / Mermaid / Excalidraw **重画**成这个设计体系 | 排版再好看也不保证结构对，画错了照样画得挺专业 |
-| 能抓你网站取色取字体，一键套品牌色 | 默认从 Google Fonts 加载三款字体，是唯一的网络请求（可改 system 字体全离线） |
-| 每个模板自带 `role="img"` + `<title>`/`<desc>`，无障碍不是事后补的 | 仓库自己 CI 有重叠 / 裁切检查，但那是给仓库产物用的，不保证你机器上刚生成的那张没重叠 |
-| 还带 `/doctor`、`/profile`、导入导出命令，不是一次性玩具 | 迭代很快，文档里的命令半年就可能变 |
+[项目仓库](https://github.com/cathrynlavery/diagram-design) · [其他工具](./README.md)
 
 ## 安装
 
@@ -41,7 +18,7 @@ npx skills add cathrynlavery/diagram-design
 
 只想要文件、不想挂插件的话，也可以直接拷 / 软链 `skills/diagram-design/` 到目标 skill 目录。想改 `references/style-guide.md` 定制风格的，就克隆下来装本地路径，否则包更新会覆盖你的改动（`~/.diagram-design/profiles/` 里存的品牌 profile 不受影响）。
 
-## 三个 agent 怎么接
+## 选择你使用的助手
 
 | Agent | 装法 | 调用 |
 |---|---|---|
@@ -51,7 +28,7 @@ npx skills add cathrynlavery/diagram-design
 
 Pi 没有自动更新，拉更新要 `pi update --extensions`。注意 **Pi 侧只有 mermaid / excalidraw 的导入模板，没有 `/import-drawio`**，要重画 draw.io 就在对话里直接说。
 
-## 用起来
+## 试用示例
 
 ```text
 "给我画个我们服务的架构图：前端、后端、PG、Redis 缓存"
@@ -99,7 +76,7 @@ Pi 没有自动更新，拉更新要 `pi update --extensions`。注意 **Pi 侧�
 - PNG：Playwright 渲染，默认 2×。一次性准备：`pip install playwright && playwright install chromium`。
 - 两种都只导**图本身**，`-full` 变体里的编辑体卡片和页眉不含在内 —— 那个用浏览器打印成 PDF。
 
-## 踩坑清单
+## 常见问题
 
 - **图能开但字体不对**：默认要联网拿 Google Fonts。要纯离线就让它改用 system 字体。
 - **同一个提示词两次排版不一样**：正常。定稿就存下来，别指望"再生成一次一模一样"。
@@ -112,3 +89,14 @@ Pi 没有自动更新，拉更新要 `pi update --extensions`。注意 **Pi 侧�
 **不适合**：要进 Git 天天改的图（用 Mermaid）、推文/终端里的 unicode 图、"一个框加一行字"这种一图不如一句话的场合。要**能点、能追路径、能发链接**的交互图，用 [archify](./archify.md)。
 
 **适合谁**：要把架构、流程、方案讲给人看、而且图是要**发出去**的人 —— 博客配图、汇报 PPT、方案文档。一次性只要个能看的草图，让 agent 直接画就够了。
+
+## 适用范围和限制
+
+| 优点 | 缺点 |
+|---|---|
+| 一图一 HTML，内联 SVG，无 JS、无外部图片，离线可开 | 输出质量取决于你用的模型，**同一个提示词两次布局会不一样** |
+| 45 种图型，覆盖架构、时序、象限、甘特、桑基、Wardley、爆炸轴测…… | 产物不是可编辑源格式：**没有文本可以 diff**，PR 里没法评审 |
+| 能把现有 draw.io / Mermaid / Excalidraw **重画**成这个设计体系 | 排版再好看也不保证结构对，画错了照样画得挺专业 |
+| 能抓你网站取色取字体，一键套品牌色 | 默认从 Google Fonts 加载三款字体，是唯一的网络请求（可改 system 字体全离线） |
+| 每个模板自带 `role="img"` + `<title>`/`<desc>`，无障碍不是事后补的 | 仓库自己 CI 有重叠 / 裁切检查，但那是给仓库产物用的，不保证你机器上刚生成的那张没重叠 |
+| 还带 `/doctor`、`/profile`、导入导出命令，不是一次性玩具 | 迭代很快，文档里的命令半年就可能变 |
