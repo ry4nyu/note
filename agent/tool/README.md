@@ -17,6 +17,8 @@
 
 ## 连接数据和管理会话
 
+- [让 Agent 查询 GitHub 和创建 PR](./gh.md)（GitHub CLI）
+- [让 Agent 查询 GitLab 和创建 MR](./glab.md)（GitLab CLI）
 - [从 Windows 或 WSL 查询数据库](./dbx.md)（dbx）
 - [管理多个终端会话](./herdr.md)（herdr）
 
