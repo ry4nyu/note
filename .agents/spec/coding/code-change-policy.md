@@ -1,4 +1,4 @@
-# Code Change Policy for Coding Agents
+# Code Change Policy
 
 ## Classify the Change
 
