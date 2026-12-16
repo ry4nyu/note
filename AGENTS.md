@@ -2,24 +2,23 @@
 
 ## Project Structure & Module Organization
 
-This repository contains practical documentation for coding agents, not an application. `agent/README.md` is the cross-tool catalog; `agent/claude/`, `agent/codex/`, and `agent/pi/` hold tool-specific introductions and focused guides. Keep new material with its related tool and add or update links in the relevant README. Local configuration and scratch paths such as `.claude/`, `.agent/`, `.agents/`, `.codegraph/`, and `ai_tmp/` are ignored; do not add generated files or private settings.
+This repository is a collection of technical notes and setup guides. Start at [agent/README.md](agent/README.md) for coding-agent onboarding. Tool-specific guides live in `agent/claude/`, `agent/codex/`, `agent/pi/`, and `agent/tool/`. The `Csharp/`, `Go/`, and `Java/` directories cover monolith and distributed architecture choices. `winc/` and `zed/` contain Windows setup guides, with a sample terminal keymap in `zed/keymap.json`. Place new notes with related material and update the nearest README or index when one exists.
 
-## Build, Test, and Development Commands
+## Local Review
 
-There is no build system or automated test suite. Edit Markdown directly, then use `git diff --check` to catch whitespace errors and `git diff` to review the change. Check relative links and commands manually, including whether examples still match the referenced tool's current behavior.
+Edit the Markdown directly. This repository has no build step, automated test suite, or coverage target.
 
-## Coding Style & Naming Conventions
+- Run `git diff --check` to catch whitespace errors in tracked edits and `git diff` to review them. Use `git status --short` to spot new files that the diff omits.
+- Preview changed Markdown and follow new or edited relative links. Check command examples in the shell named by the guide. Exercise configuration changes in the relevant tool when practical, and note any checks you could not run.
 
-Use concise Markdown with a single top-level title and nested section headings. Existing guides are primarily in Chinese, so preserve the language of the document you edit. Use descriptive filenames and the existing Pi pattern, such as `配置-模型接入.md`, for focused topics. Label fenced code blocks (`powershell`, `bash`, `json`) and make placeholders obvious. Prefer PowerShell for Windows examples and keep commands copyable.
+## Style & Naming
 
-## Testing Guidelines
+Preserve the language of existing guides, which are primarily in Chinese. Use one top-level title, descriptive subheadings, and filenames that match the topic and neighboring guides. Label fenced examples with the language or shell, such as `powershell`, `bash`, or `toml`. Use PowerShell syntax for Windows examples and mark placeholders clearly.
 
-No test framework or coverage requirement is configured. For documentation changes, review rendered Markdown, follow changed relative links, and confirm command examples against current documentation or tool output. Call out any command that changes local configuration or system state.
+## Commits & Pull Requests
 
-## Commit & Pull Request Guidelines
+Keep commits focused and use short imperative subjects such as `Add Winc Windows setup guide`. Topic prefixes also appear in the history, for example `PowerShell guide: ...`. In pull requests, summarize the change and its purpose, list the checks you ran, and link a related issue when applicable. Include screenshots when they help reviewers assess a visual change.
 
-Recent commits use short imperative subjects such as `Add ...`, `Rewrite ...`, or a topic prefix such as `WSL guide:`. Keep each commit focused. A pull request should summarize the documentation changed and its purpose, list how claims and links were checked, and link a related issue when applicable. Include screenshots only when a rendering or layout change needs visual review.
+## Agent Policies & Local Files
 
-## Security & Configuration
-
-Never commit real API keys, tokens, personal credentials, or unredacted logs. Use clearly marked placeholders in examples, and keep machine-specific configuration and generated scratch data out of tracked files.
+Consult the applicable policies under `.agents/spec/`. Keep temporary artifacts in `ai_tmp/<topic>/`. Keep credentials, unredacted logs, and machine-specific settings out of commits. Use placeholders in shared examples.
